@@ -1,71 +1,65 @@
 
 const loaderScreen = document.getElementById("loader-screen");
-const HOLD_TIME = 600;                // after the animation ends, keep the finished word on screen for 1s
-const TEXT_FADE = 500;                 // then fade the "loading" word out completely (ms)
-const SCREEN_FADE = 400;               // then fade the dark screen away to show home (ms)
-const letters = loaderScreen.querySelectorAll(".loader span");
-let hidden = false;
-let pageLoaded = false;
-let animationDone = false;
-let settled = 0;
 
-function revealHome() {
-  if (hidden) return;
-  hidden = true;
-  loaderScreen.style.transition = `opacity ${SCREEN_FADE}ms ease, visibility ${SCREEN_FADE}ms ease`;
-  loaderScreen.classList.add("hide");
-  document.body.classList.remove("loading");
-  loaderScreen.addEventListener("transitionend", (e) => {
-    if (e.target === loaderScreen) loaderScreen.remove();   // ignore events bubbling up from the word
-  });
-}
-
-// step 2: fade the "loading" word out completely, and only then show home
-let exiting = false;
-function startExit() {
-  if (exiting || hidden) return;
-  exiting = true;
+if (loaderScreen) {
   const word = loaderScreen.querySelector(".loader");
-  let next = false;
-  const done = () => { if (next) return; next = true; revealHome(); };
-  word.style.transition = `opacity ${TEXT_FADE}ms ease`;
-  word.style.opacity = "0";
-  word.addEventListener("transitionend", done, { once: true });
-  setTimeout(done, TEXT_FADE + 150);   // fallback if transitionend does not fire
-}
+  const MIN_DISPLAY_TIME = 1550; // allows all 7 letters to rise (1070ms) + hold (480ms)
+  const FADE_DURATION = 450;
 
-// step 1: home is only revealed when BOTH the page has loaded AND the loading animation has finished
-function tryReveal() {
-  if (pageLoaded && animationDone) setTimeout(startExit, HOLD_TIME);
-}
+  // Prevent scroll interactions while welcome screen is displayed
+  loaderScreen.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
+  loaderScreen.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
 
-// each letter rises once and then stays in place; when the last one has landed the animation is complete
-letters.forEach((letter) => {
-  letter.addEventListener("animationiteration", () => {
-    letter.style.animationPlayState = "paused";
-    settled += 1;
-    if (settled === letters.length) {
-      animationDone = true;
-      tryReveal();
+  let pageLoaded = false;
+  let minTimePassed = false;
+  let isDismissed = false;
+
+  function dismissLoader() {
+    if (isDismissed) return;
+    isDismissed = true;
+
+    if (word) {
+      word.style.transition = "opacity 300ms ease, transform 300ms ease";
+      word.style.opacity = "0";
+      word.style.transform = "translateY(-8px)";
     }
-  }, { once: true });
-});
 
-// fallback in case animation events never fire (e.g. "reduce motion" turns the animation off)
-setTimeout(() => { animationDone = true; tryReveal(); }, 1800);
+    loaderScreen.style.transition = `opacity ${FADE_DURATION}ms ease, visibility ${FADE_DURATION}ms ease`;
+    loaderScreen.classList.add("hide");
+    document.body.classList.remove("loading");
 
-function onPageLoaded() {
-  pageLoaded = true;
-  tryReveal();
+    setTimeout(() => {
+      if (loaderScreen.parentNode) {
+        loaderScreen.remove();
+      }
+    }, FADE_DURATION + 100);
+  }
+
+  function checkReady() {
+    if (pageLoaded && minTimePassed) {
+      dismissLoader();
+    }
+  }
+
+  // Ensure full entrance animation plays and holds before exiting
+  setTimeout(() => {
+    minTimePassed = true;
+    checkReady();
+  }, MIN_DISPLAY_TIME);
+
+  if (document.readyState === "complete") {
+    pageLoaded = true;
+    checkReady();
+  } else {
+    window.addEventListener("load", () => {
+      pageLoaded = true;
+      checkReady();
+    }, { once: true });
+  }
+
+  // Safety fallback: ensure screen is dismissed even if slow network or backgrounded tab
+  setTimeout(dismissLoader, 3500);
 }
-
-if (document.readyState === "complete") {
-  onPageLoaded();
-} else {
-  window.addEventListener("load", onPageLoaded);
-}
-
-setTimeout(revealHome, 8000);          // safety: never leave visitors stuck on a slow load
 
 
 const links = document.querySelectorAll('.nav-elements a');
@@ -139,21 +133,25 @@ window.addEventListener('resize', onScroll);
 updateActiveLink();
 
 
-/* ---- always start at the top (home) on reload ---- */
+/* ---- restore scroll position on reload ---- */
 if ('scrollRestoration' in history) {
-  history.scrollRestoration = 'manual';
+  history.scrollRestoration = 'auto';
 }
 
-function goHome() {
-  if (location.hash) {
-    history.replaceState(null, '', location.pathname + location.search);
-  }
-  window.scrollTo(0, 0);
+/* ---- back to top smooth navigation ---- */
+const backToTop = document.querySelector('.back-to-top');
+if (backToTop) {
+  backToTop.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+    if (history.pushState) {
+      history.pushState(null, '', '#home');
+    }
+  });
 }
-
-goHome();
-window.addEventListener('load', goHome);
-window.addEventListener('pageshow', (e) => { if (e.persisted) goHome(); });
 
 
 /* ---- performance: pause the 3D cube animation while it is off-screen ---- */
