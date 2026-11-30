@@ -52,6 +52,9 @@ body {
   letter-spacing: 0.08em;
   opacity: 0;
   transform: translateY(120%);
+}
+
+.loader.animate span {
   animation: welcomeRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 

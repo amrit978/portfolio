@@ -2,26 +2,28 @@
 const loaderScreen = document.getElementById("loader-screen");
 
 if (loaderScreen) {
-  const word = loaderScreen.querySelector(".loader");
-  const MIN_DISPLAY_TIME = 1550; // allows all 7 letters to rise (1070ms) + hold (480ms)
-  const FADE_DURATION = 450;
+  const loader = loaderScreen.querySelector(".loader");
+  const ANIMATION_DURATION = 1070; // 420ms delay on 7th letter + 650ms animation
+  const HOLD_DURATION = 500;       // hold completed word
+  const FADE_DURATION = 450;       // fade away to reveal home
 
   // Prevent scroll interactions while welcome screen is displayed
   loaderScreen.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
   loaderScreen.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
 
+  let animationStarted = false;
+  let animationFinished = false;
   let pageLoaded = false;
-  let minTimePassed = false;
   let isDismissed = false;
 
   function dismissLoader() {
     if (isDismissed) return;
     isDismissed = true;
 
-    if (word) {
-      word.style.transition = "opacity 300ms ease, transform 300ms ease";
-      word.style.opacity = "0";
-      word.style.transform = "translateY(-8px)";
+    if (loader) {
+      loader.style.transition = "opacity 300ms ease, transform 300ms ease";
+      loader.style.opacity = "0";
+      loader.style.transform = "translateY(-8px)";
     }
 
     loaderScreen.style.transition = `opacity ${FADE_DURATION}ms ease, visibility ${FADE_DURATION}ms ease`;
@@ -36,17 +38,56 @@ if (loaderScreen) {
   }
 
   function checkReady() {
-    if (pageLoaded && minTimePassed) {
+    if (pageLoaded && animationFinished) {
       dismissLoader();
     }
   }
 
-  // Ensure full entrance animation plays and holds before exiting
-  setTimeout(() => {
-    minTimePassed = true;
-    checkReady();
-  }, MIN_DISPLAY_TIME);
+  function startAnimation() {
+    if (animationStarted) return;
+    animationStarted = true;
 
+    // Trigger the CSS letter rise animation
+    if (loader) {
+      loader.classList.add("animate");
+    }
+
+    // Wait for the full animation to finish + hold period
+    setTimeout(() => {
+      animationFinished = true;
+      checkReady();
+    }, ANIMATION_DURATION + HOLD_DURATION);
+  }
+
+  // Handle Tab Visibility & Prerendering:
+  // When opening in a new tab or when Chrome prerenders from the address bar,
+  // ensure the animation only plays when the tab is actually active and visible.
+  function initWhenVisible() {
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", () => {
+        initWhenVisible();
+      }, { once: true });
+      return;
+    }
+
+    if (document.visibilityState === "hidden") {
+      const onVisible = () => {
+        if (document.visibilityState === "visible") {
+          document.removeEventListener("visibilitychange", onVisible);
+          requestAnimationFrame(() => requestAnimationFrame(startAnimation));
+        }
+      };
+      document.addEventListener("visibilitychange", onVisible);
+      return;
+    }
+
+    // Active tab: start animation smoothly on next animation frame
+    requestAnimationFrame(() => {
+      requestAnimationFrame(startAnimation);
+    });
+  }
+
+  // Page load status
   if (document.readyState === "complete") {
     pageLoaded = true;
     checkReady();
@@ -57,8 +98,11 @@ if (loaderScreen) {
     }, { once: true });
   }
 
-  // Safety fallback: ensure screen is dismissed even if slow network or backgrounded tab
-  setTimeout(dismissLoader, 3500);
+  // Start animation as soon as the tab is active and visible
+  initWhenVisible();
+
+  // Safety fallback: ensure screen is dismissed even if slow network
+  setTimeout(dismissLoader, 4000);
 }
 
 
