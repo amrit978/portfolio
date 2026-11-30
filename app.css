@@ -39,17 +39,17 @@ body {
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  padding: 0.5rem 1rem;
+  padding: 0.8rem 1.5rem;
 }
 
 .loader span {
   display: inline-block;
   font-family: "Space Grotesk", sans-serif;
   font-weight: 700;
-  font-size: clamp(2.2rem, 6.5vw, 4.2rem);
-  line-height: 1.15;
+  font-size: clamp(2.8rem, 8.5vw, 6.5rem);
+  line-height: 1.1;
   color: #ffffff;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   opacity: 0;
   transform: translateY(120%);
   animation: welcomeRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
