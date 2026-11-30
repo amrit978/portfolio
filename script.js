@@ -280,7 +280,7 @@ if (treeNodes.length && projectDisplay) {
       const isActive = i === index;
       node.classList.toggle('is-active', isActive);
       const btn = node.querySelector('.tree-node-btn');
-      if (btn) btn.setAttribute('aria-selected', String(isActive));
+      if (btn) btn.setAttribute('aria-selected', Supdate tring(isActive));
     });
 
     // 2. Synchronize image preview on desktop
