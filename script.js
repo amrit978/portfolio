@@ -1,3 +1,9 @@
+/* ==========================================================================
+   1. PRELOADER & WELCOME ANIMATION (LOADER SCREEN)
+   - Manages CSS letter-rise animation sequence and word hold.
+   - Handles tab visibility, backgrounding, and Chrome address-bar prerendering.
+   - Dismisses cleanly with smooth fade-out once the page has fully loaded.
+   ========================================================================== */
 
 const loaderScreen = document.getElementById("loader-screen");
 
@@ -87,7 +93,7 @@ if (loaderScreen) {
     });
   }
 
-  // Page load status
+  // Page load status check
   if (document.readyState === "complete") {
     pageLoaded = true;
     checkReady();
@@ -101,10 +107,16 @@ if (loaderScreen) {
   // Start animation as soon as the tab is active and visible
   initWhenVisible();
 
-  // Safety fallback: ensure screen is dismissed even if slow network
+  // Safety fallback: ensure screen is dismissed even if network is very slow
   setTimeout(dismissLoader, 4000);
 }
 
+
+/* ==========================================================================
+   2. NAVIGATION BAR & MOBILE MENU
+   - Mobile hamburger menu toggle with keyboard (Escape) and click-outside dismissal.
+   - Dynamic active section link highlighting based on scroll position.
+   ========================================================================== */
 
 const links = document.querySelectorAll('.nav-elements a');
 const sections = document.querySelectorAll('#home, #about, #skills, #projects, #contact');
@@ -112,7 +124,7 @@ const navBar = document.querySelector('.nav-bar');
 const navToggle = document.getElementById('nav-toggle');
 const compact = window.matchMedia('(max-width: 1100px)');
 
-/* ---- mobile menu toggle ---- */
+// Mobile menu toggle handling
 if (navToggle && navBar) {
   function closeMenu() {
     navBar.classList.remove('menu-open');
@@ -146,9 +158,7 @@ if (navToggle && navBar) {
   });
 }
 
-// Highlight the nav link of the section under a reference line.
-// Desktop: the middle of the screen (as before). Small screens: just below
-// the fixed nav, because sections are short there.
+// Active navigation link tracking on scroll
 function updateActiveLink() {
   const line = compact.matches ? navBar.offsetHeight + 30 : window.innerHeight / 2;
   const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
@@ -169,7 +179,10 @@ let ticking = false;
 function onScroll() {
   if (ticking) return;
   ticking = true;
-  requestAnimationFrame(() => { updateActiveLink(); ticking = false; });
+  requestAnimationFrame(() => {
+    updateActiveLink();
+    ticking = false;
+  });
 }
 
 window.addEventListener('scroll', onScroll, { passive: true });
@@ -177,28 +190,11 @@ window.addEventListener('resize', onScroll);
 updateActiveLink();
 
 
-/* ---- restore scroll position on reload ---- */
-if ('scrollRestoration' in history) {
-  history.scrollRestoration = 'auto';
-}
+/* ==========================================================================
+   3. SKILLS SECTION: 3D CUBE PERFORMANCE OBSERVER
+   - Pauses the CSS 3D cube animation when scrolled offscreen to optimize GPU/CPU.
+   ========================================================================== */
 
-/* ---- back to top smooth navigation ---- */
-const backToTop = document.querySelector('.back-to-top');
-if (backToTop) {
-  backToTop.addEventListener('click', (e) => {
-    e.preventDefault();
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-    if (history.pushState) {
-      history.pushState(null, '', '#home');
-    }
-  });
-}
-
-
-/* ---- performance: pause the 3D cube animation while it is off-screen ---- */
 const boxes = document.querySelector('.boxes');
 if (boxes && 'IntersectionObserver' in window) {
   new IntersectionObserver((entries) => {
@@ -207,8 +203,16 @@ if (boxes && 'IntersectionObserver' in window) {
 }
 
 
-/* ---- interactive projects showcase switcher ---- */
-const projectNavItems = document.querySelectorAll('.project-nav-item');
+/* ==========================================================================
+   4. PROJECTS SECTION: INTERACTIVE GIT-BRANCH TREE
+   - Alternating git-branch tree navigator with live preview display.
+   - 90ms hover delay to prevent rapid flicking on cursor movement.
+   - Instant click activation and keyboard arrow (Up/Down/Left/Right) navigation.
+   - Synchronizes desktop display and mobile expandable drawer states.
+   - Interactive upcoming project slot tooltip.
+   ========================================================================== */
+
+const treeNodes = document.querySelectorAll('.tree-node');
 const projectDisplay = document.getElementById('p-panel');
 const projCounter = document.getElementById('proj-counter');
 const projTitle = document.getElementById('proj-title');
@@ -218,8 +222,9 @@ const projTech = document.getElementById('proj-tech');
 const projLink = document.getElementById('proj-link');
 const projWindowTitle = document.getElementById('proj-window-title');
 const previewPics = document.querySelectorAll('.preview-pic');
+const upcomingSlot = document.querySelector('.tree-upcoming');
 
-if (projectNavItems.length && projectDisplay) {
+if (treeNodes.length && projectDisplay) {
   const projectsData = [
     {
       num: '01 / 04 · pomodoro/',
@@ -231,16 +236,7 @@ if (projectNavItems.length && projectDisplay) {
       windowTitle: 'pomodoro-timer.app'
     },
     {
-      num: '02 / 04 · wishfor/',
-      title: 'Wishfor',
-      tagline: 'a quiet room where everyone wears a mask.',
-      desc: 'An anonymous peer sanctuary where anyone can share whatever weighs on them without judgment, tracking, or identity exposure.',
-      tech: ['Next.js 14', 'TypeScript 5', 'Tailwind CSS', 'Web Audio API', 'Node.js crypto'],
-      link: 'https://github.com/amrit978/Wishfor',
-      windowTitle: 'wishfor.sanctuary'
-    },
-    {
-      num: '03 / 04 · tipcalculator/',
+      num: '02 / 04 · tipcalculator/',
       title: 'Tip Calculator',
       tagline: 'real-time bill splitting with dark mode.',
       desc: 'A sleek single-page tip calculator featuring instant real-time bill calculations, custom tipping percentages, and responsive dark mode.',
@@ -249,18 +245,29 @@ if (projectNavItems.length && projectDisplay) {
       windowTitle: 'tip-calculator.web'
     },
     {
-      num: '04 / 04 · expensetracker/',
+      num: '03 / 04 · expensetracker/',
       title: 'Expense Tracker',
       tagline: 'know where your money goes.',
       desc: 'A personal finance web app to record, categorize, and review expenses with date filters and visual budget breakdowns.',
-      tech: ['Python', 'Flask', 'SQLite', 'Jinja2', 'HTML5', 'CSS3'],
+      tech: ['Python', 'Flask', 'SQLite', 'Jinja2'],
       link: 'https://github.com/amrit978/Expense-Tracker',
       windowTitle: 'expense-tracker.py'
+    },
+    {
+      num: '04 / 04 · wishfor/',
+      title: 'Wishfor',
+      tagline: 'a quiet room where everyone wears a mask.',
+      desc: 'An anonymous peer sanctuary where anyone can share whatever weighs on them without judgment, tracking, or identity exposure.',
+      tech: ['Next.js 14', 'TypeScript 5', 'Tailwind CSS', 'Web Audio API'],
+      link: 'https://github.com/amrit978/Wishfor',
+      windowTitle: 'wishfor.sanctuary'
     }
   ];
 
-  let activeIndex = 0;
+  let activeIndex = -1;
+  let hoverTimeout = null;
 
+  // Switches the active project across both desktop and mobile viewports
   function setProject(index) {
     if (index === activeIndex) return;
     const data = projectsData[index];
@@ -268,19 +275,20 @@ if (projectNavItems.length && projectDisplay) {
 
     activeIndex = index;
 
-    // 1. Instant nav active state
-    projectNavItems.forEach((btn, i) => {
+    // 1. Synchronize active state on tree nodes (desktop + mobile drawers)
+    treeNodes.forEach((node, i) => {
       const isActive = i === index;
-      btn.classList.toggle('is-active', isActive);
-      btn.setAttribute('aria-selected', String(isActive));
+      node.classList.toggle('is-active', isActive);
+      const btn = node.querySelector('.tree-node-btn');
+      if (btn) btn.setAttribute('aria-selected', String(isActive));
     });
 
-    // 2. Instant image switch (preloaded, 0ms latency)
+    // 2. Synchronize image preview on desktop
     previewPics.forEach((pic, i) => {
       pic.classList.toggle('is-active', i === index);
     });
 
-    // 3. Instant data update
+    // 3. Update text details on desktop panel
     projCounter.textContent = data.num;
     projTitle.textContent = data.title;
     projTagline.textContent = data.tagline;
@@ -288,7 +296,7 @@ if (projectNavItems.length && projectDisplay) {
     projLink.href = data.link;
     projWindowTitle.textContent = data.windowTitle;
 
-    // Render tech pills
+    // 4. Render tech pills on desktop panel
     projTech.innerHTML = '';
     data.tech.forEach((t) => {
       const pill = document.createElement('span');
@@ -298,27 +306,76 @@ if (projectNavItems.length && projectDisplay) {
     });
   }
 
-  projectNavItems.forEach((btn, idx) => {
-    btn.addEventListener('click', () => setProject(idx));
-    btn.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        const next = (idx + 1) % projectNavItems.length;
-        projectNavItems[next].focus();
-        setProject(next);
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const prev = (idx - 1 + projectNavItems.length) % projectNavItems.length;
-        projectNavItems[prev].focus();
-        setProject(prev);
-      }
+  // Open the first project by default on load
+  setProject(0);
+
+  // Bind mouse, click, and keyboard interactions
+  treeNodes.forEach((node, idx) => {
+    const btn = node.querySelector('.tree-node-btn');
+
+    // 90ms hover delay to prevent rapid flicking when moving cursor across the tree
+    node.addEventListener('mouseenter', () => {
+      clearTimeout(hoverTimeout);
+      hoverTimeout = setTimeout(() => {
+        setProject(idx);
+      }, 90);
     });
+
+    node.addEventListener('mouseleave', () => {
+      clearTimeout(hoverTimeout);
+    });
+
+    // Click instantly switches (supports clicking node or button on desktop and touch on mobile)
+    node.addEventListener('click', (e) => {
+      if (e.target.closest('.mobile-project-drawer')) return;
+      clearTimeout(hoverTimeout);
+      setProject(idx);
+    });
+
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        clearTimeout(hoverTimeout);
+        setProject(idx);
+      });
+
+      // Keyboard arrow navigation (ArrowUp/ArrowDown/ArrowLeft/ArrowRight)
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          clearTimeout(hoverTimeout);
+          const next = (idx + 1) % treeNodes.length;
+          const nextBtn = treeNodes[next].querySelector('.tree-node-btn');
+          if (nextBtn) nextBtn.focus();
+          setProject(next);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          clearTimeout(hoverTimeout);
+          const prev = (idx - 1 + treeNodes.length) % treeNodes.length;
+          const prevBtn = treeNodes[prev].querySelector('.tree-node-btn');
+          if (prevBtn) prevBtn.focus();
+          setProject(prev);
+        }
+      });
+    }
   });
+
+  // Upcoming slot toggle on mobile or tap
+  if (upcomingSlot) {
+    upcomingSlot.addEventListener('click', () => {
+      upcomingSlot.classList.toggle('is-tapped');
+    });
+  }
 }
 
 
-/* ---- rotating quotes below contact tagline ---- */
+/* ==========================================================================
+   5. CONTACT SECTION: ROTATING TERMINAL QUOTES
+   - Periodic fade cycle through retro computing and sci-fi quotes.
+   - Respects user accessibility preferences (prefers-reduced-motion).
+   ========================================================================== */
+
 const contactQuoteText = document.getElementById('contact-quote-text');
+
 if (contactQuoteText) {
   const contactQuotes = [
     '"shall we play a game?" - WarGames, 1983.',
@@ -355,4 +412,29 @@ if (contactQuoteText) {
 }
 
 
+/* ==========================================================================
+   6. FOOTER SECTION & GLOBAL PAGE UTILITIES
+   - Preserves natural scroll position across page reloads (scrollRestoration = 'auto').
+   - Smooth animated scrolling to top for the footer 'back to top ↑' button.
+   ========================================================================== */
 
+// Restore natural browser scroll position on page refresh
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'auto';
+}
+
+// Smooth scroll to top when clicking the footer back-to-top button
+const backToTop = document.querySelector('.back-to-top');
+
+if (backToTop) {
+  backToTop.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+    if (history.pushState) {
+      history.pushState(null, '', '#home');
+    }
+  });
+}

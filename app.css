@@ -269,98 +269,338 @@ body {
 }
 
 .projects-showcase {
-  display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 48px;
+  display: flex;
+  justify-content: space-between;
   align-items: start;
+  gap: clamp(40px, 4vw, 80px);
   width: 100%;
 }
 
-/* Left Column: Skills-inspired typographic directory list */
-.projects-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 6px;
+/* Left Column: Git Branch Tree Navigation */
+.git-tree {
+  position: relative;
+  width: 360px;
+  user-select: none;
 }
 
-.project-nav-item {
+.tree-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-start;
+  margin-left: 164px;
+  margin-bottom: 12px;
+}
+
+.branch-tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: #7B8593;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(155, 163, 174, 0.2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.tree-canvas {
+  position: relative;
+  width: 100%;
+}
+
+.tree-trunk-line {
+  position: absolute;
+  left: 180px;
+  top: 0;
+  bottom: 28px;
+  width: 2px;
+  background: rgba(155, 163, 174, 0.25);
+  transform: translateX(-50%);
+}
+
+.tree-node {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.tree-node-btn {
   background: transparent;
   border: none;
-  border-left: 2px solid transparent;
-  padding: 10px 14px;
   cursor: pointer;
+  padding: 6px 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+}
+
+/* Left branch: [Label] [Dot] [Line] ---> Trunk */
+.tree-node.branch-left .tree-node-btn {
+  width: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   text-align: left;
-  font-family: Space Grotesk, sans-serif;
-  font-size: 20px;
+}
+
+.tree-node.branch-left .node-label {
+  order: 1;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 18px;
   font-weight: 500;
   color: #9BA3AE;
-  transition: all 0.22s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.project-nav-item .p-num {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 15px;
-  color: #E0A458;
-  letter-spacing: 0.5px;
   transition: color 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.project-nav-item .p-name {
+.tree-node.branch-left .node-dot {
+  order: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5A6270;
+  margin: 0 10px;
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.tree-node.branch-left .node-branch {
+  order: 3;
   flex: 1;
-  color: inherit;
+  height: 1.5px;
+  background: rgba(155, 163, 174, 0.25);
+  transition: all 0.2s ease;
+}
+
+/* Right branch: Trunk ---> [Line] [Dot] [Label] */
+.tree-node.branch-right .tree-node-btn {
+  margin-left: 180px;
+  width: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.tree-node.branch-right .node-branch {
+  order: 1;
+  width: 36px;
+  height: 1.5px;
+  background: rgba(155, 163, 174, 0.25);
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.tree-node.branch-right .node-dot {
+  order: 2;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5A6270;
+  margin: 0 10px;
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.tree-node.branch-right .node-label {
+  order: 3;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: #9BA3AE;
   transition: color 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.project-nav-item .p-arrow {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 16px;
-  color: #E0A458;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: all 0.22s ease;
-}
-
-.project-nav-item:hover {
+/* Tree Node Hover Effects */
+.tree-node:hover .node-label {
   color: #ffffff;
-  border-left-color: rgba(224, 164, 88, 0.4);
-  padding-left: 18px;
 }
 
-.project-nav-item:hover .p-arrow {
-  opacity: 0.7;
-  transform: translateX(0);
+.tree-node:hover .node-branch {
+  background: rgba(224, 164, 88, 0.5);
 }
 
-.project-nav-item.is-active {
+.tree-node:hover .node-dot {
+  background: #9BA3AE;
+}
+
+/* Active Project Node */
+.tree-node.is-active .node-label {
   color: #ffffff;
   font-weight: 700;
-  border-left-color: #E0A458;
-  padding-left: 20px;
 }
 
-.project-nav-item.is-active .p-arrow {
+.tree-node.is-active .node-branch {
+  height: 2px;
+  background: #E0A458;
+  box-shadow: 0 0 10px rgba(224, 164, 88, 0.4);
+}
+
+.tree-node.is-active .node-dot {
+  background: #E0A458;
+  box-shadow: 0 0 8px rgba(224, 164, 88, 0.6);
+  animation: activeDotFade 1.6s ease-in-out infinite;
+}
+
+.tree-node.is-active .node-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(224, 164, 88, 0.7);
+  animation: activeRingPulse 1.6s ease-in-out infinite;
+}
+
+/* Upcoming Project Slot at Trunk Bottom */
+.tree-upcoming {
+  position: relative;
+  margin-left: 180px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(-50%);
+  outline: none;
+  cursor: default;
+  margin-top: 10px;
+}
+
+.upcoming-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(224, 164, 88, 0.45);
+  position: relative;
+  animation: upcomingDotPulse 1.5s ease-in-out infinite;
+}
+
+.upcoming-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(224, 164, 88, 0.5);
+  animation: upcomingRingPulse 1.5s ease-in-out infinite;
+}
+
+.upcoming-tooltip {
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%) translateX(0);
+  background: #0E131A;
+  border: 1px solid rgba(224, 164, 88, 0.45);
+  color: #E0A458;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  z-index: 10;
+}
+
+.tree-upcoming:hover .upcoming-tooltip,
+.tree-upcoming:focus .upcoming-tooltip,
+.tree-upcoming.is-tapped .upcoming-tooltip {
   opacity: 1;
-  transform: translateX(0);
+  pointer-events: auto;
+  transform: translateY(-50%) translateX(6px);
+}
+
+/* Keyframes for Soft Pulses */
+@keyframes activeDotFade {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes activeRingPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Upcoming dot pulse: reduced cycle delay, visible for a brief crisp window */
+@keyframes upcomingDotPulse {
+  0%, 70%, 100% {
+    opacity: 0.22;
+    transform: scale(0.88);
+    box-shadow: none;
+  }
+  85% {
+    opacity: 0.85;
+    transform: scale(1.1);
+    box-shadow: 0 0 8px rgba(224, 164, 88, 0.7);
+  }
+}
+
+@keyframes upcomingRingPulse {
+  0%, 70% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.65;
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Reduced Motion Fallback */
+@media (prefers-reduced-motion: reduce) {
+  .tree-node.is-active .node-dot,
+  .tree-node.is-active .node-dot::after,
+  .upcoming-dot,
+  .upcoming-dot::after {
+    animation: none !important;
+  }
+  .tree-node.is-active .node-dot {
+    box-shadow: 0 0 10px rgba(224, 164, 88, 0.8);
+    opacity: 1;
+  }
+  .upcoming-dot {
+    box-shadow: 0 0 6px rgba(224, 164, 88, 0.4);
+    opacity: 0.65;
+  }
 }
 
 /* Right Column: Display Panel with Info + Mockup Preview Window */
 .project-display {
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: 36px;
+  grid-template-columns: 1fr 1.08fr;
+  gap: clamp(28px, 2.5vw, 36px);
   align-items: center;
   background: rgba(26, 32, 40, 0.65);
   border: 1px solid rgba(155, 163, 174, 0.15);
   border-radius: 16px;
-  padding: 32px 36px;
+  padding: clamp(28px, 2.5vw, 36px) clamp(28px, 2.5vw, 40px);
   min-height: 420px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
   transition: opacity 0.22s ease, transform 0.22s ease;
+  flex: 1;
+  max-width: 860px;
+  margin-left: auto;
 }
 
 .project-display.is-switching {
@@ -371,13 +611,18 @@ body {
 .project-info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.project-meta {
+  margin-bottom: 8px;
 }
 
 .project-meta .p-counter {
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
-  color: #7B8593;
+  color: #8a94a3;
   letter-spacing: 0.5px;
 }
 
@@ -387,7 +632,8 @@ body {
   font-weight: 700;
   color: #ffffff;
   line-height: 1.15;
-  margin: 0;
+  margin: 0 0 12px 0;
+  text-align: left;
 }
 
 .project-tagline {
@@ -396,22 +642,25 @@ body {
   font-weight: 600;
   color: #E0A458;
   line-height: 1.35;
-  margin: 0;
+  margin: 0 0 12px 0;
+  text-align: left;
 }
 
 .project-description {
   font-family: Space Grotesk, sans-serif;
   font-size: 15px;
+  font-weight: 400;
   line-height: 1.55;
   color: #9BA3AE;
-  margin: 4px 0 8px 0;
+  margin: 0 0 16px 0;
+  text-align: left;
 }
 
 .project-tech {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 20px;
 }
 
 .tech-pill {
@@ -428,7 +677,7 @@ body {
 }
 
 .project-actions {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .project-github-btn {
@@ -471,7 +720,7 @@ body {
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
-  max-width: 100%;
+  width: 100%;
 }
 
 .preview-header {
@@ -507,7 +756,7 @@ body {
 .preview-image-wrap {
   position: relative;
   width: 100%;
-  height: 270px;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #0E131A;
 }
@@ -534,6 +783,11 @@ body {
   object-fit: cover;
   object-position: center;
   display: block;
+}
+
+/* Mobile Drawer (Hidden on Desktop) */
+.mobile-project-drawer {
+  display: none;
 }
 
 

@@ -169,18 +169,40 @@ body {
   }
 
   .projects-showcase {
-    grid-template-columns: 240px 1fr;
-    gap: 32px;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 28px;
+  }
+
+  .git-tree {
+    width: 320px;
+  }
+
+  .tree-trunk-line {
+    left: 160px;
+  }
+
+  .tree-header {
+    margin-left: 144px;
+  }
+
+  .tree-node.branch-left .tree-node-btn {
+    width: 160px;
+  }
+
+  .tree-node.branch-right .tree-node-btn {
+    margin-left: 160px;
+    width: 160px;
+  }
+
+  .tree-upcoming {
+    margin-left: 160px;
   }
 
   .project-display {
     grid-template-columns: 1fr;
-    gap: 28px;
-    padding: 28px;
-  }
-
-  .preview-image-wrap {
-    height: 240px;
+    gap: 24px;
+    padding: 26px;
   }
 
   .boxes {
@@ -655,82 +677,289 @@ body {
     box-shadow: none !important;
   }
 
-  /* ---------- Projects Section Showcase (Interactive) ---------- */
+  /* ---------- Projects Section Git-Tree Showcase (Mobile) ---------- */
   .projects-section {
     gap: 0;
   }
 
   .projects-showcase {
+    display: block;
+    width: 100%;
+  }
+
+  /* Desktop panel hidden on mobile */
+  .project-display {
+    display: none !important;
+  }
+
+  .git-tree {
+    width: 100%;
+  }
+
+  .tree-header {
+    margin-left: 0;
+    margin-bottom: 16px;
+    padding-left: 6px;
+  }
+
+  .tree-canvas {
+    position: relative;
+    padding-left: 0;
+    width: 100%;
+  }
+
+  /* Single continuous vertical line down the left side */
+  .tree-trunk-line {
+    position: absolute;
+    left: 15px;
+    top: 14px;
+    bottom: 16px;
+    width: 2px;
+    background: rgba(155, 163, 174, 0.25);
+    transform: none;
+    z-index: 1;
+  }
+
+  .tree-node {
+    margin-left: 0 !important;
+    width: 100% !important;
+    margin-bottom: 18px !important;
+    position: relative !important;
+  }
+
+  .tree-node-btn {
+    margin-left: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 8px 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+    background: transparent !important;
+    border: none !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    -webkit-tap-highlight-color: transparent !important;
+  }
+
+  /* Hide desktop branch lines on phone */
+  .tree-node .node-branch {
+    display: none !important;
+  }
+
+  /* Dot sits directly on the vertical trunk line on the left */
+  .tree-node.branch-left .node-dot,
+  .tree-node.branch-right .node-dot,
+  .tree-node .node-dot {
+    order: 1 !important;
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: #5A6270 !important;
+    margin: 0 !important;
+    margin-left: 11px !important; /* Centered over 2px trunk line at 15px */
+    margin-right: 18px !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    z-index: 3 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+  }
+
+  /* Label sits to the right of the dot, never overlapping */
+  .tree-node.branch-left .node-label,
+  .tree-node.branch-right .node-label,
+  .tree-node .node-label {
+    order: 2 !important;
+    font-family: "Space Grotesk", sans-serif !important;
+    font-size: 19px !important;
+    font-weight: 500 !important;
+    color: #9BA3AE !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: normal !important;
+    transition: color 0.2s ease !important;
+  }
+
+  .tree-node.is-active .node-label {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+  }
+
+  /* Blinking bulb effect when active/clicked */
+  .tree-node.is-active .node-dot {
+    background: #E0A458 !important;
+    box-shadow: 0 0 10px rgba(224, 164, 88, 0.8) !important;
+    animation: activeDotFade 1.6s ease-in-out infinite !important;
+  }
+
+  .tree-node.is-active .node-dot::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: -4px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid rgba(224, 164, 88, 0.7) !important;
+    animation: activeRingPulse 1.6s ease-in-out infinite !important;
+    display: block !important;
+  }
+
+  .tree-node:not(.is-active) .node-dot::after {
+    display: none !important;
+  }
+
+  /* Accordion details drawer underneath active project */
+  .tree-node:not(.is-active) .mobile-project-drawer {
+    display: none !important;
+  }
+
+  .tree-node.is-active .mobile-project-drawer {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 10px;
+    margin-bottom: 22px;
+    margin-left: 39px !important; /* Aligns flush with the label text */
+    padding: 20px 16px;
+    background: rgba(26, 32, 40, 0.75);
+    border: 1px solid rgba(155, 163, 174, 0.15);
+    border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    animation: drawerFadeIn 0.24s ease;
+  }
+
+  @keyframes drawerFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .drawer-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: #8a94a3;
+    letter-spacing: 0.5px;
+  }
+
+  .drawer-tagline {
+    font-family: Space Grotesk, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #E0A458;
+    line-height: 1.35;
+  }
+
+  .drawer-desc {
+    font-family: Space Grotesk, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #9BA3AE;
+    margin: 0;
+  }
+
+  .drawer-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .drawer-actions {
+    margin-top: 4px;
+  }
+
+  .drawer-preview-window {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    background: #0E131A;
+    border: 1px solid rgba(155, 163, 174, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
     width: 100%;
   }
 
-  .projects-nav {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 2px 2px 8px 2px;
+  .drawer-image-wrap {
+    position: relative;
     width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #0E131A;
   }
 
-  .projects-nav::-webkit-scrollbar {
-    display: none;
+  .drawer-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
   }
 
-  .project-nav-item {
-    flex-shrink: 0;
-    padding: 8px 14px;
-    font-size: 15px;
-    border-left: none;
-    border-bottom: 2px solid transparent;
-    border-radius: 6px;
-    background: rgba(26, 32, 40, 0.6);
+  /* Upcoming Project Slot at Bottom (Always Visible on Mobile) */
+  .tree-upcoming {
+    margin-left: 0 !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    position: relative !important;
+    padding: 8px 0 !important;
+    z-index: 2 !important;
+    cursor: default !important;
   }
 
-  .project-nav-item .p-arrow {
-    display: none;
+  .tree-upcoming .upcoming-dot {
+    width: 10px !important;
+    height: 10px !important;
+    border-radius: 50% !important;
+    background: rgba(224, 164, 88, 0.45) !important;
+    margin: 0 !important;
+    margin-left: 11px !important; /* Centered over trunk line at 15px */
+    margin-right: 18px !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    z-index: 3 !important;
+    animation: upcomingDotPulse 1.5s ease-in-out infinite !important;
   }
 
-  .project-nav-item:hover {
-    padding-left: 14px;
-    border-left-color: transparent;
-    background: rgba(224, 164, 88, 0.1);
+  .tree-upcoming .upcoming-dot::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: -3px !important;
+    border-radius: 50% !important;
+    border: 1.5px solid rgba(224, 164, 88, 0.5) !important;
+    animation: upcomingRingPulse 1.5s ease-in-out infinite !important;
+    display: block !important;
   }
 
-  .project-nav-item.is-active {
-    padding-left: 14px;
-    border-left-color: transparent;
-    border-bottom-color: #E0A458;
-    background: rgba(224, 164, 88, 0.15);
-    color: #fff;
-  }
-
-  .project-display {
-    grid-template-columns: 1fr;
-    padding: 22px 18px;
-    gap: 24px;
-    min-height: auto;
-  }
-
-  .project-title {
-    font-size: 28px;
-  }
-
-  .project-tagline {
-    font-size: 15px;
-  }
-
-  .project-description {
-    font-size: 14px;
-  }
-
-  .preview-image-wrap {
-    height: 210px;
+  .tree-upcoming .upcoming-tooltip {
+    position: static !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    display: inline-block !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    font-size: 13px !important;
+    color: #E0A458 !important;
+    font-family: "JetBrains Mono", monospace !important;
   }
 
   /* ---------- Contact Section & Model ---------- */

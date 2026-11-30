@@ -222,31 +222,190 @@
             </div>
 
             <div class="projects-showcase">
-                <!-- Left Column: Typographic directory list (inspired by skills section) -->
-                <div class="projects-nav" role="tablist" aria-label="Projects list">
-                    <button type="button" class="project-nav-item is-active" role="tab" aria-selected="true" data-index="0" id="p-tab-0" aria-controls="p-panel">
-                        <span class="p-num">01/</span>
-                        <span class="p-name">Pomodoro Timer</span>
-                        <span class="p-arrow">→</span>
-                    </button>
-                    <button type="button" class="project-nav-item" role="tab" aria-selected="false" data-index="1" id="p-tab-1" aria-controls="p-panel">
-                        <span class="p-num">02/</span>
-                        <span class="p-name">Wishfor</span>
-                        <span class="p-arrow">→</span>
-                    </button>
-                    <button type="button" class="project-nav-item" role="tab" aria-selected="false" data-index="2" id="p-tab-2" aria-controls="p-panel">
-                        <span class="p-num">03/</span>
-                        <span class="p-name">Tip Calculator</span>
-                        <span class="p-arrow">→</span>
-                    </button>
-                    <button type="button" class="project-nav-item" role="tab" aria-selected="false" data-index="3" id="p-tab-3" aria-controls="p-panel">
-                        <span class="p-num">04/</span>
-                        <span class="p-name">Expense Tracker</span>
-                        <span class="p-arrow">→</span>
-                    </button>
+                <!-- Left Column: Git Branch Tree Navigation -->
+                <div class="git-tree" role="tablist" aria-label="Projects git branch tree">
+                    <div class="tree-header">
+                        <span class="branch-tag">main</span>
+                    </div>
+
+                    <div class="tree-canvas">
+                        <div class="tree-trunk-line" aria-hidden="true"></div>
+
+                        <!-- 01: Left Branch - Pomodoro Timer -->
+                        <div class="tree-node branch-left is-active" data-index="0">
+                            <button type="button" class="tree-node-btn" role="tab" id="p-tab-0" aria-selected="true" aria-controls="p-panel" data-index="0">
+                                <span class="node-dot" aria-hidden="true"></span>
+                                <span class="node-branch" aria-hidden="true"></span>
+                                <span class="node-label">Pomodoro Timer</span>
+                            </button>
+                            <div class="mobile-project-drawer">
+                                <div class="drawer-kicker">01 / 04 · pomodoro/</div>
+                                <div class="drawer-tagline">a focus timer that lives on your desktop.</div>
+                                <p class="drawer-desc">A simple desktop Pomodoro timer built with C++ and Qt6 Widgets to boost focus and track productivity intervals.</p>
+                                <div class="drawer-tech">
+                                    <span class="tech-pill">C++17</span>
+                                    <span class="tech-pill">Qt6 (Widgets)</span>
+                                    <span class="tech-pill">CMake</span>
+                                </div>
+                                <div class="drawer-actions">
+                                    <a class="project-github-btn" href="https://github.com/amrit978/pomodoro-timer" target="_blank" rel="noopener noreferrer">
+                                        <span>view on github</span>
+                                        <span class="btn-arrow">→</span>
+                                    </a>
+                                </div>
+                                <div class="drawer-preview-window">
+                                    <div class="preview-header">
+                                        <div class="window-dots">
+                                            <span class="dot red"></span>
+                                            <span class="dot yellow"></span>
+                                            <span class="dot green"></span>
+                                        </div>
+                                        <span class="window-title">pomodoro-timer.app</span>
+                                    </div>
+                                    <div class="drawer-image-wrap">
+                                        <picture>
+                                            <source srcset="img/pomodoro-timer_preview.webp" type="image/webp">
+                                            <img src="img/pomodoro-timer_preview.png" alt="Pomodoro Timer preview" class="preview-image" loading="lazy" decoding="async">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 02: Right Branch - Tip Calculator -->
+                        <div class="tree-node branch-right" data-index="1">
+                            <button type="button" class="tree-node-btn" role="tab" id="p-tab-1" aria-selected="false" aria-controls="p-panel" data-index="1">
+                                <span class="node-dot" aria-hidden="true"></span>
+                                <span class="node-branch" aria-hidden="true"></span>
+                                <span class="node-label">Tip Calculator</span>
+                            </button>
+                            <div class="mobile-project-drawer">
+                                <div class="drawer-kicker">02 / 04 · tipcalculator/</div>
+                                <div class="drawer-tagline">real-time bill splitting with dark mode.</div>
+                                <p class="drawer-desc">A sleek single-page tip calculator featuring instant real-time bill calculations, custom tipping percentages, and responsive dark mode.</p>
+                                <div class="drawer-tech">
+                                    <span class="tech-pill">HTML5</span>
+                                    <span class="tech-pill">CSS3</span>
+                                    <span class="tech-pill">JavaScript</span>
+                                </div>
+                                <div class="drawer-actions">
+                                    <a class="project-github-btn" href="https://github.com/amrit978/Tip-Calculator" target="_blank" rel="noopener noreferrer">
+                                        <span>view on github</span>
+                                        <span class="btn-arrow">→</span>
+                                    </a>
+                                </div>
+                                <div class="drawer-preview-window">
+                                    <div class="preview-header">
+                                        <div class="window-dots">
+                                            <span class="dot red"></span>
+                                            <span class="dot yellow"></span>
+                                            <span class="dot green"></span>
+                                        </div>
+                                        <span class="window-title">tip-calculator.web</span>
+                                    </div>
+                                    <div class="drawer-image-wrap">
+                                        <picture>
+                                            <source srcset="img/tipcalculator_preview.webp" type="image/webp">
+                                            <img src="img/tipcalculator_preview.png" alt="Tip Calculator preview" class="preview-image" loading="lazy" decoding="async">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 03: Left Branch - Expense Tracker -->
+                        <div class="tree-node branch-left" data-index="2">
+                            <button type="button" class="tree-node-btn" role="tab" id="p-tab-2" aria-selected="false" aria-controls="p-panel" data-index="2">
+                                <span class="node-dot" aria-hidden="true"></span>
+                                <span class="node-branch" aria-hidden="true"></span>
+                                <span class="node-label">Expense Tracker</span>
+                            </button>
+                            <div class="mobile-project-drawer">
+                                <div class="drawer-kicker">03 / 04 · expensetracker/</div>
+                                <div class="drawer-tagline">know where your money goes.</div>
+                                <p class="drawer-desc">A personal finance web app to record, categorize, and review expenses with date filters and visual budget breakdowns.</p>
+                                <div class="drawer-tech">
+                                    <span class="tech-pill">Python</span>
+                                    <span class="tech-pill">Flask</span>
+                                    <span class="tech-pill">SQLite</span>
+                                    <span class="tech-pill">Jinja2</span>
+                                </div>
+                                <div class="drawer-actions">
+                                    <a class="project-github-btn" href="https://github.com/amrit978/Expense-Tracker" target="_blank" rel="noopener noreferrer">
+                                        <span>view on github</span>
+                                        <span class="btn-arrow">→</span>
+                                    </a>
+                                </div>
+                                <div class="drawer-preview-window">
+                                    <div class="preview-header">
+                                        <div class="window-dots">
+                                            <span class="dot red"></span>
+                                            <span class="dot yellow"></span>
+                                            <span class="dot green"></span>
+                                        </div>
+                                        <span class="window-title">expense-tracker.py</span>
+                                    </div>
+                                    <div class="drawer-image-wrap">
+                                        <picture>
+                                            <source srcset="img/expensetracker_preview.webp" type="image/webp">
+                                            <img src="img/expensetracker_preview.png" alt="Expense Tracker preview" class="preview-image" loading="lazy" decoding="async">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 04: Right Branch - WishFor -->
+                        <div class="tree-node branch-right" data-index="3">
+                            <button type="button" class="tree-node-btn" role="tab" id="p-tab-3" aria-selected="false" aria-controls="p-panel" data-index="3">
+                                <span class="node-dot" aria-hidden="true"></span>
+                                <span class="node-branch" aria-hidden="true"></span>
+                                <span class="node-label">WishFor</span>
+                            </button>
+                            <div class="mobile-project-drawer">
+                                <div class="drawer-kicker">04 / 04 · wishfor/</div>
+                                <div class="drawer-tagline">a quiet room where everyone wears a mask.</div>
+                                <p class="drawer-desc">An anonymous peer sanctuary where anyone can share whatever weighs on them without judgment, tracking, or identity exposure.</p>
+                                <div class="drawer-tech">
+                                    <span class="tech-pill">Next.js 14</span>
+                                    <span class="tech-pill">TypeScript 5</span>
+                                    <span class="tech-pill">Tailwind CSS</span>
+                                    <span class="tech-pill">Web Audio API</span>
+                                </div>
+                                <div class="drawer-actions">
+                                    <a class="project-github-btn" href="https://github.com/amrit978/Wishfor" target="_blank" rel="noopener noreferrer">
+                                        <span>view on github</span>
+                                        <span class="btn-arrow">→</span>
+                                    </a>
+                                </div>
+                                <div class="drawer-preview-window">
+                                    <div class="preview-header">
+                                        <div class="window-dots">
+                                            <span class="dot red"></span>
+                                            <span class="dot yellow"></span>
+                                            <span class="dot green"></span>
+                                        </div>
+                                        <span class="window-title">wishfor.sanctuary</span>
+                                    </div>
+                                    <div class="drawer-image-wrap">
+                                        <picture>
+                                            <source srcset="img/wishfor_preview.webp" type="image/webp">
+                                            <img src="img/wishfor_preview.png" alt="Wishfor preview" class="preview-image" loading="lazy" decoding="async">
+                                        </picture>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 05: Upcoming Slot (Trunk Bottom) -->
+                        <div class="tree-upcoming" tabindex="0" role="status" aria-label="Upcoming project: git checkout -b next-project">
+                            <span class="upcoming-dot" aria-hidden="true"></span>
+                            <span class="upcoming-tooltip" role="tooltip">git checkout -b next-project</span>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Right Column: Active Project Details & Live Preview Frame -->
+                <!-- Right Column: Active Project Details & Live Preview Frame (Desktop/Tablet) -->
                 <div class="project-display" id="p-panel" role="tabpanel" aria-labelledby="p-tab-0">
                     <div class="project-info">
                         <div class="project-meta">
@@ -255,7 +414,7 @@
                         <h2 class="project-title" id="proj-title">Pomodoro Timer</h2>
                         <p class="project-tagline" id="proj-tagline">a focus timer that lives on your desktop.</p>
                         <p class="project-description" id="proj-desc">
-                            A simple desktop Pomodoro timer built with C++ and Qt6 Widgets.
+                            A simple desktop Pomodoro timer built with C++ and Qt6 Widgets to boost focus and track productivity intervals.
                         </p>
                         <div class="project-tech" id="proj-tech">
                             <span class="tech-pill">C++17</span>
@@ -286,16 +445,16 @@
                                 <img src="img/pomodoro-timer_preview.png" alt="Pomodoro Timer preview" class="preview-image" loading="eager" decoding="async">
                             </picture>
                             <picture class="preview-pic" data-index="1">
-                                <source srcset="img/wishfor_preview.webp" type="image/webp">
-                                <img src="img/wishfor_preview.png" alt="Wishfor preview" class="preview-image" loading="eager" decoding="async">
-                            </picture>
-                            <picture class="preview-pic" data-index="2">
                                 <source srcset="img/tipcalculator_preview.webp" type="image/webp">
                                 <img src="img/tipcalculator_preview.png" alt="Tip Calculator preview" class="preview-image" loading="eager" decoding="async">
                             </picture>
-                            <picture class="preview-pic" data-index="3">
+                            <picture class="preview-pic" data-index="2">
                                 <source srcset="img/expensetracker_preview.webp" type="image/webp">
                                 <img src="img/expensetracker_preview.png" alt="Expense Tracker preview" class="preview-image" loading="eager" decoding="async">
+                            </picture>
+                            <picture class="preview-pic" data-index="3">
+                                <source srcset="img/wishfor_preview.webp" type="image/webp">
+                                <img src="img/wishfor_preview.png" alt="Wishfor preview" class="preview-image" loading="eager" decoding="async">
                             </picture>
                         </div>
                     </div>
