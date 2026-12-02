@@ -1,50 +1,99 @@
 /* ==========================================================================
    1. PRELOADER & WELCOME ANIMATION (LOADER SCREEN)
-   - Manages CSS letter-rise animation sequence and word hold.
+   - Scramble-types the intro lines with a solid terminal block cursor while
+     counting smoothly from 0% to 100%, then opens the portfolio with a
+     smooth curtain-lift animation.
    - Handles tab visibility, backgrounding, and Chrome address-bar prerendering.
-   - Dismisses cleanly with smooth fade-out once the page has fully loaded.
    ========================================================================== */
 
 const loaderScreen = document.getElementById("loader-screen");
 
 if (loaderScreen) {
-  const loader = loaderScreen.querySelector(".loader");
-  const ANIMATION_DURATION = 1070; // 420ms delay on 7th letter + 650ms animation
-  const HOLD_DURATION = 500;       // hold completed word
-  const FADE_DURATION = 450;       // fade away to reveal home
+  const loaderLines = Array.from(loaderScreen.querySelectorAll(".loader-line"));
+  const loaderCounter = document.getElementById("loader-counter");
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Prevent scroll interactions while welcome screen is displayed
+  const LOAD_DURATION = 1850;   // 0% -> 100% scramble-typing duration (ms)
+  const HOLD_DONE_MS = 280;     // brief pause at 100% before opening (ms)
+  const CURTAIN_DELAY_MS = 120; // inner fade lead before curtain lifts (ms)
+  const CURTAIN_DURATION = 720; // matches CSS transition duration on .loader-screen
+  const SCRAMBLE_CHARS = "abcdefghijklmnopqrstuvwxyz-_.";
+
+  const lineTexts = loaderLines.map((el) => el.dataset.text || "");
+  const totalChars = lineTexts.reduce((sum, txt) => sum + txt.length, 0);
+
+  // Prevent scroll interactions while loader screen is active
   loaderScreen.addEventListener("wheel", (e) => e.preventDefault(), { passive: false });
   loaderScreen.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
 
   let animationStarted = false;
-  let animationFinished = false;
+  let sequenceFinished = false;
   let pageLoaded = false;
   let isDismissed = false;
+
+  // Renders scramble-typed progress across lines and removes cursor when complete
+  function renderLines(resolvedCount, done) {
+    let remaining = resolvedCount;
+    let activeAssigned = false;
+
+    loaderLines.forEach((el, idx) => {
+      const target = lineTexts[idx];
+
+      if (done || remaining >= target.length) {
+        el.textContent = target;
+        remaining -= target.length;
+        return;
+      }
+
+      if (!activeAssigned && remaining >= 0) {
+        activeAssigned = true;
+        const settled = target.slice(0, remaining);
+        const tailLen = Math.min(7, target.length - remaining);
+        let tail = "";
+        for (let i = 0; i < tailLen; i++) {
+          const ch = target[remaining + i];
+          tail += ch === " " ? " " : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        }
+
+        el.textContent = "";
+        if (settled) el.appendChild(document.createTextNode(settled));
+        if (tail) {
+          const tailSpan = document.createElement("span");
+          tailSpan.className = "loader-scramble-tail";
+          tailSpan.textContent = tail;
+          el.appendChild(tailSpan);
+        }
+        const cursorSpan = document.createElement("span");
+        cursorSpan.className = "loader-block-cursor";
+        el.appendChild(cursorSpan);
+        remaining = -1;
+        return;
+      }
+
+      el.textContent = "";
+    });
+  }
 
   function dismissLoader() {
     if (isDismissed) return;
     isDismissed = true;
 
-    if (loader) {
-      loader.style.transition = "opacity 300ms ease, transform 300ms ease";
-      loader.style.opacity = "0";
-      loader.style.transform = "translateY(-8px)";
-    }
-
-    loaderScreen.style.transition = `opacity ${FADE_DURATION}ms ease, visibility ${FADE_DURATION}ms ease`;
-    loaderScreen.classList.add("hide");
+    loaderScreen.classList.add("is-opening");
     document.body.classList.remove("loading");
+
+    setTimeout(() => {
+      loaderScreen.classList.add("hide");
+    }, CURTAIN_DELAY_MS);
 
     setTimeout(() => {
       if (loaderScreen.parentNode) {
         loaderScreen.remove();
       }
-    }, FADE_DURATION + 100);
+    }, CURTAIN_DELAY_MS + CURTAIN_DURATION + 120);
   }
 
   function checkReady() {
-    if (pageLoaded && animationFinished) {
+    if (pageLoaded && sequenceFinished) {
       dismissLoader();
     }
   }
@@ -53,21 +102,56 @@ if (loaderScreen) {
     if (animationStarted) return;
     animationStarted = true;
 
-    // Trigger the CSS letter rise animation
-    if (loader) {
-      loader.classList.add("animate");
+    if (prefersReduced) {
+      renderLines(totalChars, true);
+      if (loaderCounter) loaderCounter.textContent = "100%";
+      setTimeout(() => {
+        sequenceFinished = true;
+        checkReady();
+      }, 220);
+      return;
     }
 
-    // Wait for the full animation to finish + hold period
-    setTimeout(() => {
-      animationFinished = true;
-      checkReady();
-    }, ANIMATION_DURATION + HOLD_DURATION);
+    const startTime = performance.now();
+    let lastScrambleTick = 0;
+    let lastResolved = -1;
+
+    function tick(now) {
+      if (isDismissed) return;
+      const elapsed = now - startTime;
+      const rawProgress = Math.min(1, elapsed / LOAD_DURATION);
+      const easedProgress = 1 - Math.pow(1 - rawProgress, 1.35);
+
+      const percent = Math.min(100, Math.floor(easedProgress * 100));
+      if (loaderCounter) {
+        loaderCounter.textContent = `${percent}%`;
+      }
+
+      const resolvedChars = Math.min(totalChars, Math.floor(easedProgress * totalChars));
+      if (resolvedChars !== lastResolved || now - lastScrambleTick > 48) {
+        lastResolved = resolvedChars;
+        lastScrambleTick = now;
+        renderLines(resolvedChars, rawProgress >= 1);
+      }
+
+      if (rawProgress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        renderLines(totalChars, true);
+        if (loaderCounter) loaderCounter.textContent = "100%";
+
+        setTimeout(() => {
+          sequenceFinished = true;
+          checkReady();
+        }, HOLD_DONE_MS);
+      }
+    }
+
+    requestAnimationFrame(tick);
   }
 
   // Handle Tab Visibility & Prerendering:
-  // When opening in a new tab or when Chrome prerenders from the address bar,
-  // ensure the animation only plays when the tab is actually active and visible.
+  // Ensures the animation starts cleanly when opened in a new tab or prerendered.
   function initWhenVisible() {
     if (document.prerendering) {
       document.addEventListener("prerenderingchange", () => {
@@ -87,7 +171,6 @@ if (loaderScreen) {
       return;
     }
 
-    // Active tab: start animation smoothly on next animation frame
     requestAnimationFrame(() => {
       requestAnimationFrame(startAnimation);
     });
@@ -104,11 +187,10 @@ if (loaderScreen) {
     }, { once: true });
   }
 
-  // Start animation as soon as the tab is active and visible
   initWhenVisible();
 
-  // Safety fallback: ensure screen is dismissed even if network is very slow
-  setTimeout(dismissLoader, 4000);
+  // Safety fallback: ensure screen opens even on slow connections
+  setTimeout(dismissLoader, 5000);
 }
 
 
@@ -213,6 +295,7 @@ if (boxes && 'IntersectionObserver' in window) {
    ========================================================================== */
 
 const treeNodes = document.querySelectorAll('.tree-node');
+const svgBranches = document.querySelectorAll('.svg-branch');
 const projectDisplay = document.getElementById('p-panel');
 const projCounter = document.getElementById('proj-counter');
 const projTitle = document.getElementById('proj-title');
@@ -275,12 +358,16 @@ if (treeNodes.length && projectDisplay) {
 
     activeIndex = index;
 
-    // 1. Synchronize active state on tree nodes (desktop + mobile drawers)
+    // 1. Synchronize active state on tree nodes + SVG curved branches
     treeNodes.forEach((node, i) => {
       const isActive = i === index;
       node.classList.toggle('is-active', isActive);
       const btn = node.querySelector('.tree-node-btn');
       if (btn) btn.setAttribute('aria-selected', String(isActive));
+    });
+
+    svgBranches.forEach((branch, i) => {
+      branch.classList.toggle('is-active', i === index);
     });
 
     // 2. Synchronize image preview on desktop
@@ -312,28 +399,24 @@ if (treeNodes.length && projectDisplay) {
   // Bind mouse, click, and keyboard interactions
   treeNodes.forEach((node, idx) => {
     const btn = node.querySelector('.tree-node-btn');
-
-    // 90ms hover delay to prevent rapid flicking when moving cursor across the tree
-    node.addEventListener('mouseenter', () => {
-      clearTimeout(hoverTimeout);
-      hoverTimeout = setTimeout(() => {
-        setProject(idx);
-      }, 90);
-    });
-
-    node.addEventListener('mouseleave', () => {
-      clearTimeout(hoverTimeout);
-    });
-
-    // Click instantly switches (supports clicking node or button on desktop and touch on mobile)
-    node.addEventListener('click', (e) => {
-      if (e.target.closest('.mobile-project-drawer')) return;
-      clearTimeout(hoverTimeout);
-      setProject(idx);
-    });
+    const branch = svgBranches[idx];
 
     if (btn) {
-      btn.addEventListener('click', (e) => {
+      // 90ms hover delay to prevent rapid flicking when moving cursor across the tree
+      btn.addEventListener('mouseenter', () => {
+        if (branch) branch.classList.add('is-hovered');
+        clearTimeout(hoverTimeout);
+        hoverTimeout = setTimeout(() => {
+          setProject(idx);
+        }, 90);
+      });
+
+      btn.addEventListener('mouseleave', () => {
+        if (branch) branch.classList.remove('is-hovered');
+        clearTimeout(hoverTimeout);
+      });
+
+      btn.addEventListener('click', () => {
         clearTimeout(hoverTimeout);
         setProject(idx);
       });

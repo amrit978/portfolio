@@ -54,14 +54,16 @@
 <body class="loading">
 
     <div class="loader-screen" id="loader-screen" aria-hidden="true">
-        <div class="loader">
-            <span class="l">W</span>
-            <span class="o">E</span>
-            <span class="a">L</span>
-            <span class="d">C</span>
-            <span class="ispan">O</span>
-            <span class="n">M</span>
-            <span class="g">E</span>
+        <div class="loader-shell">
+            <div class="loader-copy" id="loader-copy">
+                <p class="loader-line" data-text="Amrit Portfolio — systems, tools, and web builds."></p>
+                <p class="loader-line" data-text="Crafted in vanilla HTML, CSS, and JavaScript. Zero frameworks, zero bloat."></p>
+                <p class="loader-line" data-text="Initializing projects, skills, and workspace..."></p>
+            </div>
+
+            <div class="loader-status-wrap">
+                <div class="loader-counter" id="loader-counter">0%</div>
+            </div>
         </div>
     </div>
 
@@ -230,6 +232,30 @@
 
                     <div class="tree-canvas">
                         <div class="tree-trunk-line" aria-hidden="true"></div>
+
+                        <!-- Organic SVG Tree Canopy & Branches (Desktop & Tablet) -->
+                        <svg class="tree-svg" viewBox="0 0 420 332" fill="none" aria-hidden="true">
+                            <!-- Subtle organic root flare & crown twigs -->
+                            <g class="svg-twigs">
+                                <path d="M 221 304 C 213 316 205 322 196 326" />
+                                <path d="M 221 306 C 229 317 237 323 246 326" />
+                                <path d="M 221 52 C 214 38 206 28 197 22" />
+                                <path d="M 221 44 C 227 30 235 20 243 15" />
+                                <path d="M 196 52 C 190 38 184 29 178 22" />
+                                <path d="M 248 112 C 254 98 261 89 268 82" />
+                                <path d="M 196 184 C 189 171 182 162 175 156" />
+                                <path d="M 246 244 C 254 231 262 222 269 216" />
+                            </g>
+
+                            <!-- Main organic trunk -->
+                            <path class="svg-trunk" d="M 221 316 Q 219 301 220 286 C 221 266 222 248 221 228 C 220 202 223 180 222 156 C 221 134 219 116 220 96 C 221 68 222 40 221 14" />
+
+                            <!-- Project Branches curving naturally upward & outward -->
+                            <path class="svg-branch is-active" data-index="0" d="M 220 96 C 218 64 198 42 166 38" />
+                            <path class="svg-branch" data-index="1" d="M 222 156 C 224 124 244 102 276 98" />
+                            <path class="svg-branch" data-index="2" d="M 221 228 C 219 196 198 174 166 170" />
+                            <path class="svg-branch" data-index="3" d="M 220 286 C 222 254 244 234 276 230" />
+                        </svg>
 
                         <!-- 01: Left Branch - Pomodoro Timer -->
                         <div class="tree-node branch-left is-active" data-index="0">
