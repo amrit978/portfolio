@@ -170,33 +170,41 @@ body {
 
   .projects-showcase {
     display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 28px;
+    grid-template-columns: 356px 1fr;
+    gap: 24px;
   }
 
   .git-tree {
-    width: 320px;
+    --trunk-x: 192px;
+    --branch-len: 38px;
+    width: 356px;
+  }
+
+  .tree-node.branch-left .node-label,
+  .tree-node.branch-right .node-label {
+    font-size: 16px;
   }
 
   .tree-trunk-line {
-    left: 160px;
+    left: var(--trunk-x);
   }
 
   .tree-header {
-    margin-left: 144px;
+    margin-left: var(--trunk-x);
+    transform: translateX(-50%);
   }
 
   .tree-node.branch-left .tree-node-btn {
-    width: 160px;
+    width: var(--trunk-x);
   }
 
   .tree-node.branch-right .tree-node-btn {
-    margin-left: 160px;
-    width: 160px;
+    margin-left: var(--trunk-x);
+    width: calc(100% - var(--trunk-x));
   }
 
   .tree-upcoming {
-    margin-left: 160px;
+    margin-left: var(--trunk-x);
   }
 
   .project-display {
@@ -698,6 +706,7 @@ body {
 
   .tree-header {
     margin-left: 0;
+    transform: none;
     margin-bottom: 16px;
     padding-left: 6px;
   }

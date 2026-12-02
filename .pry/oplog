@@ -10,3 +10,4 @@
 {"id":"c1e196","time":1796022387,"kind":"save","desc":"favicon upgade","lane":"main","before":"e3618719da92221befe8bf6ccb5d0fa9c58b2e5a76eb3c8074fe5a441b1c0050","after":"f3fc5c48c2ab4a9a01b4e2309a91d58f32af25218f8ceb1899690d4277c44e62"}
 {"id":"c452f2","time":1796024748,"kind":"save","desc":"fotter update","lane":"main","before":"f3fc5c48c2ab4a9a01b4e2309a91d58f32af25218f8ceb1899690d4277c44e62","after":"8e156940e692babbf089530c0f2f18cb2a08e705847c405324b88d23cb0a8f63"}
 {"id":"2b7169","time":1796068105,"kind":"save","desc":"projects section upgrade","lane":"main","before":"8e156940e692babbf089530c0f2f18cb2a08e705847c405324b88d23cb0a8f63","after":"4f582b748b7ca5da17d94fe09c25d4f5ad06c11bdd29b2d96ad9c320d791d6ef"}
+{"id":"f3cddc","time":1796075800,"kind":"save","desc":"fix image","lane":"main","before":"4f582b748b7ca5da17d94fe09c25d4f5ad06c11bdd29b2d96ad9c320d791d6ef","after":"a4fe6663e9b177519728381f126767e5e131ee56c1b6bce1f0b5fd4db3fa117a"}
