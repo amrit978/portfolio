@@ -641,10 +641,9 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 18px;
-  }
-
-  .skill-group .element > div {
-    display: inline-flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   /* Clean text without card/pill boxes */
@@ -699,7 +698,7 @@ body {
     display: none !important;
   }
 
-  /* Single continuous vertical line down the left side */
+  /* Single continuous glowing vertical line down the left side */
   .tree-trunk-line {
     display: block !important;
     position: absolute;
@@ -707,7 +706,8 @@ body {
     top: 14px;
     bottom: 16px;
     width: 2px;
-    background: rgba(155, 163, 174, 0.25);
+    background: rgba(224, 164, 88, 0.48);
+    box-shadow: 0 0 6px rgba(224, 164, 88, 0.28);
     transform: none;
     z-index: 1;
   }
@@ -740,30 +740,12 @@ body {
     -webkit-tap-highlight-color: transparent !important;
   }
 
-  /* Curved tree offshoot branch from trunk (15px) curving up-right to dot (37px) */
+  /* Hide offshoot curves on phone so dots sit cleanly on the vertical trunk */
   .tree-node .node-branch {
-    display: block !important;
-    position: absolute !important;
-    left: 15px !important;
-    top: 50% !important;
-    width: 22px !important;
-    height: 15px !important;
-    background: transparent !important;
-    border-left: 1.5px solid rgba(155, 163, 174, 0.3) !important;
-    border-top: 1.5px solid rgba(155, 163, 174, 0.3) !important;
-    border-top-left-radius: 14px !important;
-    transform: translateY(-1px) !important;
-    pointer-events: none !important;
-    z-index: 2 !important;
-    transition: border-color 0.2s ease !important;
+    display: none !important;
   }
 
-  .tree-node.is-active .node-branch {
-    border-color: #E0A458 !important;
-    filter: drop-shadow(0 0 4px rgba(224, 164, 88, 0.45));
-  }
-
-  /* Dot sits cleanly at the curved branch tip */
+  /* Dot sits directly on the vertical trunk line on the left */
   .tree-node.branch-left .node-dot,
   .tree-node.branch-right .node-dot,
   .tree-node .node-dot {
@@ -773,8 +755,8 @@ body {
     border-radius: 50% !important;
     background: #5A6270 !important;
     margin: 0 !important;
-    margin-left: 33px !important;
-    margin-right: 16px !important;
+    margin-left: 11px !important; /* Centered over 2px trunk line at 15px */
+    margin-right: 18px !important;
     flex-shrink: 0 !important;
     position: relative !important;
     left: auto !important;
@@ -838,7 +820,7 @@ body {
     gap: 12px;
     margin-top: 6px;
     margin-bottom: 18px;
-    margin-left: 59px !important; /* Aligns flush with the label text */
+    margin-left: 39px !important; /* Aligns flush with the label text */
     padding: 6px 0 8px 0;
     background: transparent;
     border: none;
@@ -943,7 +925,7 @@ body {
     background: rgba(224, 164, 88, 0.45) !important;
     margin: 0 !important;
     margin-left: 11px !important; /* Centered over trunk line at 15px */
-    margin-right: 38px !important;
+    margin-right: 18px !important;
     flex-shrink: 0 !important;
     position: relative !important;
     left: auto !important;

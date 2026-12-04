@@ -242,7 +242,11 @@ body {
 
 .skill-group .element {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .skill-group h3 {
@@ -338,29 +342,91 @@ body {
   stroke: rgba(155, 163, 174, 0.16);
   stroke-width: 1.15;
   stroke-linecap: round;
+  transition: stroke 0.25s ease, filter 0.25s ease;
+}
+
+.tree-svg .svg-twigs .twig-crown {
+  animation: twigBreeze 6s ease-in-out infinite;
+}
+
+.tree-svg .svg-twigs .twig-crown:nth-child(even) {
+  animation-delay: -2.8s;
+  animation-duration: 7.2s;
+}
+
+.tree-svg .svg-twigs path.is-hovered,
+.tree-svg .svg-twigs path.is-active {
+  stroke: rgba(224, 164, 88, 0.78);
+  filter: drop-shadow(0 0 4px rgba(224, 164, 88, 0.4));
 }
 
 .tree-svg .svg-trunk {
-  stroke: rgba(155, 163, 174, 0.34);
+  stroke: rgba(155, 163, 174, 0.25);
   stroke-width: 2.2;
   stroke-linecap: round;
 }
 
-.tree-svg .svg-branch {
-  stroke: rgba(155, 163, 174, 0.28);
-  stroke-width: 1.6;
+/* Main trunk carries a calm warm phosphor amber glow by default */
+.tree-svg .svg-trunk-active {
+  stroke: rgba(224, 164, 88, 0.72);
+  stroke-width: 2.2;
   stroke-linecap: round;
-  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+  filter: drop-shadow(0 0 6px rgba(224, 164, 88, 0.42));
+  animation: treePhosphorBreathe 4.2s ease-in-out infinite;
+  transition: stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
-.tree-svg .svg-branch.is-hovered {
-  stroke: rgba(224, 164, 88, 0.55);
+/* All branches glow warmly by default across the tree */
+.tree-svg .svg-branch {
+  stroke: rgba(224, 164, 88, 0.5);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(224, 164, 88, 0.28));
+  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
 }
 
 .tree-svg .svg-branch.is-active {
   stroke: #E0A458;
   stroke-width: 2.2;
-  filter: drop-shadow(0 0 6px rgba(224, 164, 88, 0.45));
+  filter: drop-shadow(0 0 7px rgba(224, 164, 88, 0.52));
+}
+
+.tree-svg .svg-branch.is-hovered {
+  stroke: #F6C177;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 9px rgba(246, 193, 119, 0.7));
+}
+
+@media (hover: hover) {
+  .git-tree.has-project-hover .tree-svg .svg-branch:not(.is-hovered) {
+    opacity: 0.36;
+    filter: blur(0.6px);
+  }
+}
+
+@keyframes treePhosphorBreathe {
+  0%, 100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Dot pop state during tree grow */
+.git-tree.is-growing-prep .node-dot,
+.git-tree.is-growing-prep .upcoming-dot {
+  transform: scale(0.25);
+  opacity: 0.15;
+}
+
+@keyframes twigBreeze {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(2.2deg);
+  }
 }
 
 .tree-node {
@@ -389,6 +455,7 @@ body {
   outline: none;
   -webkit-tap-highlight-color: transparent;
   text-decoration: none;
+  transition: filter 0.26s ease, opacity 0.26s ease;
 }
 
 /* Desktop/Tablet branches are drawn by SVG */
@@ -411,7 +478,8 @@ body {
   font-size: 18px;
   font-weight: 500;
   color: #9BA3AE;
-  transition: color 0.2s ease;
+  transform-origin: left center;
+  transition: color 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.22s ease;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -456,18 +524,32 @@ body {
   font-size: 18px;
   font-weight: 500;
   color: #9BA3AE;
-  transition: color 0.2s ease;
+  transform-origin: left center;
+  transition: color 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.22s ease;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-/* Tree Node Hover Effects */
-.tree-node:hover .node-label {
-  color: #ffffff;
-}
+/* Tree Node Hover Spotlight: hovered project grows & glows, surrounding projects softly blur */
+@media (hover: hover) {
+  .tree-node.is-hovered .node-label,
+  .tree-node:hover .node-label {
+    color: #ffffff;
+    font-weight: 700;
+    transform: scale(1.09);
+    text-shadow: 0 0 14px rgba(224, 164, 88, 0.45);
+  }
 
-.tree-node:hover .node-dot {
-  background: #9BA3AE;
+  .tree-node.is-hovered .node-dot,
+  .tree-node:hover .node-dot {
+    background: #F6C177;
+    box-shadow: 0 0 10px rgba(246, 193, 119, 0.8);
+  }
+
+  .git-tree.has-project-hover .tree-node:not(.is-hovered) .tree-node-btn {
+    filter: blur(1.8px);
+    opacity: 0.38;
+  }
 }
 
 /* Active Project Node */
@@ -610,7 +692,9 @@ body {
   .tree-node.is-active .node-dot,
   .tree-node.is-active .node-dot::after,
   .upcoming-dot,
-  .upcoming-dot::after {
+  .upcoming-dot::after,
+  .tree-svg .svg-twigs .twig-crown,
+  .tree-svg .svg-trunk-active {
     animation: none !important;
   }
   .tree-node.is-active .node-dot {
@@ -662,6 +746,11 @@ body {
   font-size: 13px;
   color: #8a94a3;
   letter-spacing: 0.5px;
+  transition: color 0.25s ease;
+}
+
+.project-display.is-highlighted .project-meta .p-counter {
+  color: #E0A458;
 }
 
 .project-title {
@@ -672,6 +761,11 @@ body {
   line-height: 1.15;
   margin: 0 0 12px 0;
   text-align: left;
+  transition: text-shadow 0.25s ease;
+}
+
+.project-display.is-highlighted .project-title {
+  text-shadow: 0 0 24px rgba(224, 164, 88, 0.2);
 }
 
 .project-tagline {
@@ -712,6 +806,13 @@ body {
   font-size: 12px;
   color: #CBD5E1;
   letter-spacing: 0.3px;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.tech-pill:hover {
+  border-color: rgba(224, 164, 88, 0.5);
+  color: #ffffff;
+  background: rgba(224, 164, 88, 0.08);
 }
 
 .project-actions {

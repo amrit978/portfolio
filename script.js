@@ -294,6 +294,11 @@ if (boxes && 'IntersectionObserver' in window) {
    - Interactive upcoming project slot tooltip.
    ========================================================================== */
 
+const gitTree = document.querySelector('.git-tree');
+const treeSvg = document.querySelector('.tree-svg');
+const svgTrunk = document.querySelector('.svg-trunk');
+const svgTrunkActive = document.querySelector('.svg-trunk-active');
+const svgTwigs = document.querySelectorAll('.svg-twigs path');
 const treeNodes = document.querySelectorAll('.tree-node');
 const svgBranches = document.querySelectorAll('.svg-branch');
 const projectDisplay = document.getElementById('p-panel');
@@ -347,8 +352,130 @@ if (treeNodes.length && projectDisplay) {
     }
   ];
 
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let activeIndex = -1;
+  let hoveredTarget = null;
+  let hoveredFromTree = false;
   let hoverTimeout = null;
+  let growTimer = null;
+
+  // Compute exact SVG trunk length
+  let trunkLength = 0;
+  if (svgTrunk && typeof svgTrunk.getTotalLength === 'function') {
+    trunkLength = svgTrunk.getTotalLength();
+  }
+
+  // Keeps the calm phosphor glow running along the full trunk across all branches by default
+  function updateTrunkHighlight(index) {
+    if (!svgTrunkActive || !trunkLength) return;
+    svgTrunkActive.style.strokeDasharray = `${trunkLength}`;
+    svgTrunkActive.style.strokeDashoffset = index === 'upcoming'
+      ? `${Math.max(0, trunkLength - 24)}`
+      : '0';
+  }
+
+  // Updates hover spotlight (scale + highlight + blur on surrounding projects) and active branches
+  function applyHoverTarget(target, fromTree = false) {
+    hoveredTarget = target;
+    hoveredFromTree = fromTree && typeof target === 'number';
+
+    if (gitTree) {
+      gitTree.classList.toggle('has-project-hover', hoveredFromTree);
+    }
+
+    treeNodes.forEach((node, i) => {
+      node.classList.toggle('is-hovered', hoveredFromTree && target === i);
+    });
+
+    svgBranches.forEach((branch, i) => {
+      branch.classList.toggle('is-hovered', target === i);
+    });
+
+    svgTwigs.forEach((twig) => {
+      const key = twig.dataset.twig;
+      const isActiveTwig = key === String(activeIndex);
+      const isHoveredTwig = target !== null && key === String(target);
+      twig.classList.toggle('is-active', isActiveTwig);
+      twig.classList.toggle('is-hovered', isHoveredTwig);
+    });
+
+    if (target === 'upcoming') {
+      updateTrunkHighlight('upcoming');
+      projectDisplay.classList.remove('is-highlighted');
+    } else if (typeof target === 'number') {
+      updateTrunkHighlight(target);
+      projectDisplay.classList.add('is-highlighted');
+    } else {
+      updateTrunkHighlight(activeIndex);
+      projectDisplay.classList.remove('is-highlighted');
+    }
+  }
+
+  // Replays a live root-to-canopy tree growth animation
+  function growTree() {
+    if (prefersReducedMotion || !treeSvg || !svgTrunk || !trunkLength) return;
+
+    clearTimeout(growTimer);
+    if (gitTree) gitTree.classList.add('is-growing-prep');
+
+    // Collect SVG paths and disable transitions for clean instant reset at root/forks
+    const resetPath = (el) => {
+      if (!el || typeof el.getTotalLength !== 'function') return 0;
+      const len = el.getTotalLength();
+      el.style.transition = 'none';
+      el.style.strokeDasharray = `${len}`;
+      el.style.strokeDashoffset = `${len}`;
+      return len;
+    };
+
+    resetPath(svgTrunk);
+    resetPath(svgTrunkActive);
+    svgBranches.forEach((b) => resetPath(b));
+    svgTwigs.forEach((t) => resetPath(t));
+
+    // Flush styles so the reset state commits before animating upward
+    void treeSvg.getBoundingClientRect();
+
+    if (gitTree) gitTree.classList.remove('is-growing-prep');
+
+    // 1. Trunk grows bottom-up from root to crown
+    svgTrunk.style.transition = 'stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1) 0ms';
+    svgTrunk.style.strokeDashoffset = '0';
+
+    if (svgTrunkActive) {
+      svgTrunkActive.style.transition = 'stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1) 0ms';
+      svgTrunkActive.style.strokeDashoffset = '0';
+    }
+
+    // 2. Project branches sprout bottom-up right as the trunk reaches each fork
+    const branchDelays = [300, 220, 140, 60];
+    svgBranches.forEach((branch, idx) => {
+      const delay = branchDelays[idx] ?? 160;
+      branch.style.transition = `stroke-dashoffset 380ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease`;
+      branch.style.strokeDashoffset = '0';
+    });
+
+    // 3. Delicate twigs sprout along the canopy and root flares
+    svgTwigs.forEach((twig) => {
+      const key = twig.dataset.twig;
+      let delay = 360;
+      if (key === 'upcoming') delay = 40;
+      else if (key === '3') delay = 180;
+      else if (key === '2') delay = 250;
+      else if (key === '1') delay = 320;
+      else if (key === '0') delay = 390;
+
+      twig.style.transition = `stroke-dashoffset 300ms cubic-bezier(0.22, 1, 0.36, 1) ${delay}ms, stroke 0.25s ease, filter 0.25s ease`;
+      twig.style.strokeDashoffset = '0';
+    });
+
+    // Restore clean CSS hover/active transitions once full growth settles
+    growTimer = setTimeout(() => {
+      if (svgTrunkActive) svgTrunkActive.style.transition = '';
+      svgBranches.forEach((b) => { b.style.transition = ''; });
+      svgTwigs.forEach((t) => { t.style.transition = ''; });
+    }, 760);
+  }
 
   // Switches the active project across both desktop and mobile viewports
   function setProject(index) {
@@ -358,7 +485,7 @@ if (treeNodes.length && projectDisplay) {
 
     activeIndex = index;
 
-    // 1. Synchronize active state on tree nodes + SVG curved branches
+    // 1. Synchronize active state on tree nodes + SVG curved branches + twigs
     treeNodes.forEach((node, i) => {
       const isActive = i === index;
       node.classList.toggle('is-active', isActive);
@@ -369,6 +496,8 @@ if (treeNodes.length && projectDisplay) {
     svgBranches.forEach((branch, i) => {
       branch.classList.toggle('is-active', i === index);
     });
+
+    applyHoverTarget(hoveredTarget, hoveredFromTree);
 
     // 2. Synchronize image preview on desktop
     previewPics.forEach((pic, i) => {
@@ -393,18 +522,47 @@ if (treeNodes.length && projectDisplay) {
     });
   }
 
-  // Open the first project by default on load
+  // Open the first project by default
   setProject(0);
 
-  // Bind mouse, click, and keyboard interactions
+  // Trigger live tree growth when hovering the tree container (re-grows every time!)
+  if (gitTree) {
+    gitTree.addEventListener('mouseenter', () => {
+      growTree();
+    });
+
+    gitTree.addEventListener('mouseleave', () => {
+      applyHoverTarget(null, false);
+    });
+
+    // Grow naturally on initial scroll into #projects
+    if ('IntersectionObserver' in window) {
+      let hasScrolledIn = false;
+      new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && !hasScrolledIn) {
+          hasScrolledIn = true;
+          growTree();
+        }
+      }, { threshold: 0.25 }).observe(gitTree);
+    }
+  }
+
+  // Highlight active tree limb and detail section when hovering the right panel directly
+  projectDisplay.addEventListener('mouseenter', () => {
+    applyHoverTarget(activeIndex, false);
+  });
+
+  projectDisplay.addEventListener('mouseleave', () => {
+    applyHoverTarget(null, false);
+  });
+
+  // Bind mouse, click, and keyboard interactions on tree branches
   treeNodes.forEach((node, idx) => {
     const btn = node.querySelector('.tree-node-btn');
-    const branch = svgBranches[idx];
 
     if (btn) {
-      // 90ms hover delay to prevent rapid flicking when moving cursor across the tree
       btn.addEventListener('mouseenter', () => {
-        if (branch) branch.classList.add('is-hovered');
+        applyHoverTarget(idx, true);
         clearTimeout(hoverTimeout);
         hoverTimeout = setTimeout(() => {
           setProject(idx);
@@ -412,13 +570,14 @@ if (treeNodes.length && projectDisplay) {
       });
 
       btn.addEventListener('mouseleave', () => {
-        if (branch) branch.classList.remove('is-hovered');
         clearTimeout(hoverTimeout);
+        applyHoverTarget(null, false);
       });
 
       btn.addEventListener('click', () => {
         clearTimeout(hoverTimeout);
         setProject(idx);
+        applyHoverTarget(idx, false);
       });
 
       // Keyboard arrow navigation (ArrowUp/ArrowDown/ArrowLeft/ArrowRight)
@@ -442,10 +601,19 @@ if (treeNodes.length && projectDisplay) {
     }
   });
 
-  // Upcoming slot toggle on mobile or tap
+  // Upcoming seed hover & tap highlight
   if (upcomingSlot) {
+    upcomingSlot.addEventListener('mouseenter', () => {
+      applyHoverTarget('upcoming');
+    });
+
+    upcomingSlot.addEventListener('mouseleave', () => {
+      applyHoverTarget(null);
+    });
+
     upcomingSlot.addEventListener('click', () => {
       upcomingSlot.classList.toggle('is-tapped');
+      applyHoverTarget(upcomingSlot.classList.contains('is-tapped') ? 'upcoming' : null);
     });
   }
 }
