@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-top: 84px;
+}
+
 body {
   background-color: #1A2028;
 }
@@ -98,7 +102,7 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 64px 5.5%;
+  padding: 24px 5.5%;
   color: #fff;
   font-family: "JetBrains Mono", monospace;
   font-size: 22px;
@@ -107,7 +111,9 @@ body {
   left: 0;
   width: 100%;
   z-index: 1000;
-  background-color: #1A2028;
+  background-color: rgba(26, 32, 40, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .name a {
@@ -149,9 +155,9 @@ body {
 .contact-section {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-height: 100vh;
-  padding: clamp(180px, 38vh, 300px) 5.5% 100px;
+  padding: clamp(120px, 16vh, 160px) 5.5% 100px;
 }
 
 
@@ -159,7 +165,7 @@ body {
 .hero-section {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
+  padding-top: clamp(160px, 28vh, 230px);
 }
 
 .hero-section .hero {
@@ -271,7 +277,7 @@ body {
   font-weight: bold;
   font-size: 48px;
   line-height: 1.1;
-  margin-bottom: 32px;
+  margin-bottom: 48px;
   color: #fff;
 }
 
@@ -280,465 +286,88 @@ body {
   width: 100%;
 }
 
-.projects-showcase {
+.projects-editorial {
   display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: clamp(28px, 3vw, 72px);
+  flex-direction: column;
   width: 100%;
 }
 
-/* Left Column: Organic Git-Branch Tree Navigation */
-.git-tree {
-  --trunk-x: 221px;
-  position: relative;
-  width: 420px;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.tree-header {
-  display: flex;
+.project-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  width: fit-content;
-  margin-left: 52.62%;
-  transform: translateX(-50%);
-  margin-bottom: 6px;
+  gap: clamp(40px, 5vw, 96px);
+  padding-bottom: clamp(56px, 7vh, 80px);
+  margin-bottom: clamp(56px, 7vh, 80px);
+  border-bottom: 1px solid rgba(155, 163, 174, 0.1);
 }
 
-.branch-tag {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: #7B8593;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(155, 163, 174, 0.2);
-  padding: 2px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+.project-row:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  border-bottom: none;
 }
 
-.tree-canvas {
+/* Alternate media & text side-to-side on wide viewports */
+.project-row:nth-child(even) .project-row-media {
+  order: 2;
+}
+
+.project-row:nth-child(even) .project-row-body {
+  order: 1;
+}
+
+.project-row-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 420 / 332;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0E131A;
+  border: none;
+  box-shadow: none;
 }
 
-/* Mobile-only straight trunk line (hidden on desktop/tablet) */
-.tree-trunk-line {
-  display: none;
-}
-
-.tree-svg {
-  position: absolute;
-  inset: 0;
+.project-row-media picture {
+  display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
-  pointer-events: none;
 }
 
-.tree-svg .svg-twigs path {
-  stroke: rgba(155, 163, 174, 0.16);
-  stroke-width: 1.15;
-  stroke-linecap: round;
-  transition: stroke 0.25s ease, filter 0.25s ease;
-}
-
-.tree-svg .svg-twigs .twig-crown {
-  animation: twigBreeze 6s ease-in-out infinite;
-}
-
-.tree-svg .svg-twigs .twig-crown:nth-child(even) {
-  animation-delay: -2.8s;
-  animation-duration: 7.2s;
-}
-
-.tree-svg .svg-twigs path.is-hovered,
-.tree-svg .svg-twigs path.is-active {
-  stroke: rgba(224, 164, 88, 0.78);
-  filter: drop-shadow(0 0 4px rgba(224, 164, 88, 0.4));
-}
-
-.tree-svg .svg-trunk {
-  stroke: rgba(155, 163, 174, 0.25);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-}
-
-/* Main trunk carries a calm warm phosphor amber glow by default */
-.tree-svg .svg-trunk-active {
-  stroke: rgba(224, 164, 88, 0.72);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 6px rgba(224, 164, 88, 0.42));
-  animation: treePhosphorBreathe 4.2s ease-in-out infinite;
-  transition: stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-}
-
-/* All branches glow warmly by default across the tree */
-.tree-svg .svg-branch {
-  stroke: rgba(224, 164, 88, 0.5);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(224, 164, 88, 0.28));
-  transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease, opacity 0.25s ease;
-}
-
-.tree-svg .svg-branch.is-active {
-  stroke: #E0A458;
-  stroke-width: 2.2;
-  filter: drop-shadow(0 0 7px rgba(224, 164, 88, 0.52));
-}
-
-.tree-svg .svg-branch.is-hovered {
-  stroke: #F6C177;
-  stroke-width: 2.4;
-  filter: drop-shadow(0 0 9px rgba(246, 193, 119, 0.7));
-}
-
-@media (hover: hover) {
-  .git-tree.has-project-hover .tree-svg .svg-branch:not(.is-hovered) {
-    opacity: 0.36;
-    filter: blur(0.6px);
-  }
-}
-
-@keyframes treePhosphorBreathe {
-  0%, 100% {
-    opacity: 0.85;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-/* Dot pop state during tree grow */
-.git-tree.is-growing-prep .node-dot,
-.git-tree.is-growing-prep .upcoming-dot {
-  transform: scale(0.25);
-  opacity: 0.15;
-}
-
-@keyframes twigBreeze {
-  0%, 100% {
-    transform: rotate(0deg);
-  }
-  50% {
-    transform: rotate(2.2deg);
-  }
-}
-
-.tree-node {
-  position: absolute;
-  left: 0;
+.preview-image {
   width: 100%;
-  height: 0;
-  margin: 0;
-  pointer-events: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Exact vertical alignment matching SVG branch endpoints (y / 332) */
-.tree-node[data-index="0"] { top: 11.45%; } /* y = 38  */
-.tree-node[data-index="1"] { top: 29.52%; } /* y = 98  */
-.tree-node[data-index="2"] { top: 51.20%; } /* y = 170 */
-.tree-node[data-index="3"] { top: 69.28%; } /* y = 230 */
-
-.tree-node-btn {
-  position: relative;
-  transform: translateY(-50%);
-  pointer-events: auto;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 8px 0;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  text-decoration: none;
-  transition: filter 0.26s ease, opacity 0.26s ease;
-}
-
-/* Desktop/Tablet branches are drawn by SVG */
-.tree-node .node-branch {
-  display: none;
-}
-
-/* Left branch: Label at x=0 (flush with ~/projects), Dot at 39.52% (x=166) */
-.tree-node.branch-left .tree-node-btn {
-  width: calc(39.52% + 5px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  text-align: left;
-}
-
-.tree-node.branch-left .node-label {
-  order: 1;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  color: #9BA3AE;
-  transform-origin: left center;
-  transition: color 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.22s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.tree-node.branch-left .node-dot {
-  order: 2;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #5A6270;
-  margin: 0;
-  flex-shrink: 0;
-  position: relative;
-  transition: all 0.2s ease;
-}
-
-/* Right branch: Dot centered at 65.71% (x=276), Label to the right */
-.tree-node.branch-right .tree-node-btn {
-  margin-left: calc(65.71% - 4.5px);
-  width: calc(34.29% + 4.5px);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.tree-node.branch-right .node-dot {
-  order: 1;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #5A6270;
-  margin: 0 14px 0 0;
-  flex-shrink: 0;
-  position: relative;
-  transition: all 0.2s ease;
-}
-
-.tree-node.branch-right .node-label {
-  order: 2;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  color: #9BA3AE;
-  transform-origin: left center;
-  transition: color 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), text-shadow 0.22s ease;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* Tree Node Hover Spotlight: hovered project grows & glows, surrounding projects softly blur */
 @media (hover: hover) {
-  .tree-node.is-hovered .node-label,
-  .tree-node:hover .node-label {
-    color: #ffffff;
-    font-weight: 700;
-    transform: scale(1.09);
-    text-shadow: 0 0 14px rgba(224, 164, 88, 0.45);
-  }
-
-  .tree-node.is-hovered .node-dot,
-  .tree-node:hover .node-dot {
-    background: #F6C177;
-    box-shadow: 0 0 10px rgba(246, 193, 119, 0.8);
-  }
-
-  .git-tree.has-project-hover .tree-node:not(.is-hovered) .tree-node-btn {
-    filter: blur(1.8px);
-    opacity: 0.38;
+  .project-row:hover .project-row-media .preview-image {
+    transform: scale(1.018);
   }
 }
 
-/* Active Project Node */
-.tree-node.is-active .node-label {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-.tree-node.is-active .node-dot {
-  background: #E0A458;
-  box-shadow: 0 0 8px rgba(224, 164, 88, 0.6);
-  animation: activeDotFade 1.6s ease-in-out infinite;
-}
-
-.tree-node.is-active .node-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(224, 164, 88, 0.7);
-  animation: activeRingPulse 1.6s ease-in-out infinite;
-}
-
-/* Upcoming Project Slot at Trunk Base (x=221 -> 52.62%, y=316 -> 95.18%) */
-.tree-upcoming {
-  position: absolute;
-  left: 52.62%;
-  top: 95.18%;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate(-50%, -50%);
-  outline: none;
-  cursor: default;
-  margin: 0;
-}
-
-.upcoming-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgba(224, 164, 88, 0.45);
-  position: relative;
-  animation: upcomingDotPulse 1.5s ease-in-out infinite;
-}
-
-.upcoming-dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(224, 164, 88, 0.5);
-  animation: upcomingRingPulse 1.5s ease-in-out infinite;
-}
-
-.upcoming-tooltip {
-  position: absolute;
-  left: 24px;
-  top: 50%;
-  transform: translateY(-50%) translateX(0);
-  background: #0E131A;
-  border: 1px solid rgba(224, 164, 88, 0.45);
-  color: #E0A458;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-  padding: 5px 12px;
-  border-radius: 6px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  z-index: 10;
-}
-
-.tree-upcoming:hover .upcoming-tooltip,
-.tree-upcoming:focus .upcoming-tooltip,
-.tree-upcoming.is-tapped .upcoming-tooltip {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(-50%) translateX(6px);
-}
-
-/* Keyframes for Soft Pulses */
-@keyframes activeDotFade {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.55;
-    transform: scale(0.92);
-  }
-}
-
-@keyframes activeRingPulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
-}
-
-/* Upcoming dot pulse: reduced cycle delay, visible for a brief crisp window */
-@keyframes upcomingDotPulse {
-  0%, 70%, 100% {
-    opacity: 0.22;
-    transform: scale(0.88);
-    box-shadow: none;
-  }
-  85% {
-    opacity: 0.85;
-    transform: scale(1.1);
-    box-shadow: 0 0 8px rgba(224, 164, 88, 0.7);
-  }
-}
-
-@keyframes upcomingRingPulse {
-  0%, 70% {
-    transform: scale(0.9);
-    opacity: 0;
-  }
-  80% {
-    opacity: 0.65;
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
-  }
-}
-
-/* Reduced Motion Fallback */
-@media (prefers-reduced-motion: reduce) {
-  .tree-node.is-active .node-dot,
-  .tree-node.is-active .node-dot::after,
-  .upcoming-dot,
-  .upcoming-dot::after,
-  .tree-svg .svg-twigs .twig-crown,
-  .tree-svg .svg-trunk-active {
-    animation: none !important;
-  }
-  .tree-node.is-active .node-dot {
-    box-shadow: 0 0 10px rgba(224, 164, 88, 0.8);
-    opacity: 1;
-  }
-  .upcoming-dot {
-    box-shadow: 0 0 6px rgba(224, 164, 88, 0.4);
-    opacity: 0.65;
-  }
-}
-
-/* Right Column: Display Panel (Box-Free) + Mockup Preview Window */
-.project-display {
-  display: grid;
-  grid-template-columns: 1.02fr 1fr;
-  gap: clamp(24px, 2.5vw, 40px);
-  align-items: center;
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 6px 0;
-  min-height: 360px;
-  box-shadow: none;
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  flex: 1;
-  max-width: 820px;
-  margin-left: auto;
-}
-
-.project-display.is-switching {
-  opacity: 0.25;
-  transform: translateY(4px);
-}
-
-.project-info {
+.project-row-body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   text-align: left;
 }
 
+.project-title {
+  font-family: Space Grotesk, sans-serif;
+  font-size: clamp(28px, 2.5vw, 36px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  margin: 0 0 8px 0;
+  text-align: left;
+}
+
 .project-meta {
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .project-meta .p-counter {
@@ -746,26 +375,6 @@ body {
   font-size: 13px;
   color: #8a94a3;
   letter-spacing: 0.5px;
-  transition: color 0.25s ease;
-}
-
-.project-display.is-highlighted .project-meta .p-counter {
-  color: #E0A458;
-}
-
-.project-title {
-  font-family: Space Grotesk, sans-serif;
-  font-size: clamp(30px, 2.5vw, 36px);
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.15;
-  margin: 0 0 12px 0;
-  text-align: left;
-  transition: text-shadow 0.25s ease;
-}
-
-.project-display.is-highlighted .project-title {
-  text-shadow: 0 0 24px rgba(224, 164, 88, 0.2);
 }
 
 .project-tagline {
@@ -773,7 +382,7 @@ body {
   font-size: 17px;
   font-weight: 600;
   color: #E0A458;
-  line-height: 1.35;
+  line-height: 1.4;
   margin: 0 0 12px 0;
   text-align: left;
 }
@@ -782,9 +391,10 @@ body {
   font-family: Space Grotesk, sans-serif;
   font-size: 15px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.65;
   color: #9BA3AE;
-  margin: 0 0 16px 0;
+  max-width: 54ch;
+  margin: 0 0 20px 0;
   text-align: left;
 }
 
@@ -792,7 +402,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .tech-pill {
@@ -848,85 +458,6 @@ body {
 
 .project-github-btn:hover .btn-arrow {
   transform: translateX(3px);
-}
-
-/* Visual Preview Mockup Window */
-.project-preview-window {
-  display: flex;
-  flex-direction: column;
-  background: #0E131A;
-  border: 1px solid rgba(155, 163, 174, 0.2);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
-  width: 100%;
-}
-
-.preview-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: #141A22;
-  border-bottom: 1px solid rgba(155, 163, 174, 0.15);
-}
-
-.window-dots {
-  display: flex;
-  gap: 6px;
-}
-
-.window-dots .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-
-.window-dots .dot.red { background: #FF543E; }
-.window-dots .dot.yellow { background: #E0A458; }
-.window-dots .dot.green { background: #88FF3E; }
-
-.window-title {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: #7B8593;
-}
-
-.preview-image-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: #0E131A;
-}
-
-.preview-pic {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity;
-}
-
-.preview-pic.is-active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.preview-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
-/* Mobile Drawer (Hidden on Desktop) */
-.mobile-project-drawer {
-  display: none;
 }
 
 

@@ -168,25 +168,15 @@ body {
     line-height: 1.55;
   }
 
-  .projects-showcase {
-    display: grid;
-    grid-template-columns: 356px 1fr;
-    gap: 28px;
+  .project-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding-bottom: 52px;
+    margin-bottom: 52px;
   }
 
-  .git-tree {
-    width: 356px;
-  }
-
-  .tree-node.branch-left .node-label,
-  .tree-node.branch-right .node-label {
-    font-size: 16px;
-  }
-
-  .project-display {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 0;
+  .project-title {
+    font-size: 28px;
   }
 
   .boxes {
@@ -660,255 +650,86 @@ body {
     box-shadow: none !important;
   }
 
-  /* ---------- Projects Section Showcase (Mobile) ---------- */
+  /* ---------- Projects Section Editorial Rows (Mobile) ---------- */
   .projects-section {
     gap: 32px;
   }
 
-  .projects-showcase {
-    display: block;
-    width: 100%;
-  }
-
-  /* Desktop panel hidden on mobile */
-  .project-display {
-    display: none !important;
-  }
-
-  .git-tree {
-    width: 100%;
-  }
-
-  /* Remove git branch header, SVG tree, side line, dots, and offshoots on mobile */
-  .tree-header,
-  .tree-svg,
-  .tree-trunk-line,
-  .tree-node .node-dot,
-  .tree-node .node-branch {
-    display: none !important;
-  }
-
-  .tree-canvas {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    position: relative;
-    padding-left: 0;
-    width: 100%;
-    aspect-ratio: auto !important;
-  }
-
-  /* Each project stacks vertically with generous breathing room */
-  .tree-node {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    height: auto !important;
-    margin: 0 0 48px 0 !important;
-    padding-bottom: 48px !important;
+  .project-row {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding-bottom: 48px;
+    margin-bottom: 48px;
     border-bottom: 1px solid rgba(155, 163, 174, 0.09);
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    filter: none !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
   }
 
-  .tree-node:not(.is-active) .mobile-project-drawer,
-  .tree-node.is-active .mobile-project-drawer {
-    display: contents !important;
+  .project-row:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: none;
   }
 
-  /* 1. Borderless preview image on top */
-  .drawer-preview-window {
+  /* Always show borderless preview first on mobile */
+  .project-row:nth-child(even) .project-row-media {
     order: 1;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    margin: 0 0 22px 0;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: none;
   }
 
-  .drawer-preview-window .preview-header {
-    display: none !important;
-  }
-
-  .drawer-image-wrap {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background: #0E131A;
-    border: none;
-    border-radius: 10px;
-  }
-
-  .drawer-image-wrap img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-    border: none;
-  }
-
-  /* 2. Project name below the preview */
-  .tree-node-btn {
+  .project-row:nth-child(even) .project-row-body {
     order: 2;
-    margin: 0 0 6px 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    transform: none !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    position: relative !important;
-    background: transparent !important;
-    border: none !important;
-    cursor: default !important;
-    text-align: left !important;
-    pointer-events: none !important;
-    -webkit-tap-highlight-color: transparent !important;
   }
 
-  .tree-node.branch-left .node-label,
-  .tree-node.branch-right .node-label,
-  .tree-node .node-label,
-  .tree-node.is-active .node-label {
-    font-family: "Space Grotesk", sans-serif !important;
-    font-size: 22px !important;
-    font-weight: 700 !important;
-    line-height: 1.25 !important;
-    letter-spacing: -0.01em !important;
-    color: #ffffff !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    white-space: normal !important;
-    transform: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-    text-shadow: none !important;
+  .project-row-body {
+    align-items: flex-start;
   }
 
-  /* 3-7. Project metadata, description, tech pills, and GitHub link */
-  .drawer-kicker {
-    order: 3;
+  .project-title {
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+  }
+
+  .project-meta {
     margin-bottom: 14px;
-    font-family: "JetBrains Mono", monospace;
+  }
+
+  .project-meta .p-counter {
     font-size: 11.5px;
     color: rgba(155, 163, 174, 0.72);
     letter-spacing: 0.6px;
   }
 
-  .drawer-tagline {
-    order: 4;
-    margin-bottom: 10px;
-    font-family: Space Grotesk, sans-serif;
+  .project-tagline {
     font-size: 15px;
-    font-weight: 600;
-    color: #E0A458;
     line-height: 1.45;
+    margin-bottom: 10px;
   }
 
-  .drawer-desc {
-    order: 5;
-    margin: 0 0 18px 0;
-    font-family: Space Grotesk, sans-serif;
+  .project-description {
     font-size: 14.5px;
-    font-weight: 400;
     line-height: 1.65;
-    color: #9BA3AE;
+    margin-bottom: 18px;
   }
 
-  .drawer-tech {
-    order: 6;
-    display: flex;
-    flex-wrap: wrap;
+  .project-tech {
     gap: 8px;
     margin-bottom: 20px;
   }
 
-  .drawer-tech .tech-pill {
+  .project-tech .tech-pill {
     padding: 4px 11px;
     font-size: 11.5px;
     border-color: rgba(155, 163, 174, 0.16);
     color: #b8c2d0;
   }
 
-  .drawer-actions {
-    order: 7;
+  .project-actions {
     margin-top: 2px;
   }
 
-  .drawer-actions .project-github-btn {
+  .project-actions .project-github-btn {
     padding: 8px 18px;
     font-size: 13px;
-  }
-
-  /* Upcoming Project Slot at Bottom (No side line) */
-  .tree-upcoming {
-    margin: 0 !important;
-    top: auto !important;
-    left: auto !important;
-    transform: none !important;
-    width: 100% !important;
-    height: auto !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
-    position: relative !important;
-    padding: 0 0 4px 0 !important;
-    z-index: 2 !important;
-    cursor: default !important;
-  }
-
-  .tree-upcoming .upcoming-dot {
-    width: 8px !important;
-    height: 8px !important;
-    border-radius: 50% !important;
-    background: rgba(224, 164, 88, 0.55) !important;
-    margin: 0 !important;
-    flex-shrink: 0 !important;
-    position: relative !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    z-index: 3 !important;
-    animation: upcomingDotPulse 1.5s ease-in-out infinite !important;
-  }
-
-  .tree-upcoming .upcoming-dot::after {
-    content: "" !important;
-    position: absolute !important;
-    inset: -3px !important;
-    border-radius: 50% !important;
-    border: 1.5px solid rgba(224, 164, 88, 0.45) !important;
-    animation: upcomingRingPulse 1.5s ease-in-out infinite !important;
-    display: block !important;
-  }
-
-  .tree-upcoming .upcoming-tooltip {
-    position: static !important;
-    opacity: 1 !important;
-    transform: none !important;
-    pointer-events: auto !important;
-    display: inline-block !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    font-size: 13px !important;
-    color: #E0A458 !important;
-    font-family: "JetBrains Mono", monospace !important;
   }
 
   /* ---------- Contact Section & Model ---------- */
@@ -1274,9 +1095,6 @@ body {
     animation: none !important;
   }
 
-  .project-display,
-  .project-nav-item,
-  .preview-pic,
   .preview-image,
   .contact-quote-rotator .quote-text {
     transition: none !important;
