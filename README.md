@@ -138,4 +138,4 @@ Open `http://localhost:3000` in your browser.
 
 ---
 
-<sub>MIT License · Quick-look template inspired by <a href="https://devtag.fun/?view=template">devtag.fun/?view=template</a></sub>
+
