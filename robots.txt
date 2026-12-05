@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://amrit-theta.vercel.app/sitemap.xml
+Sitemap: https://amrit-kumar.vercel.app/sitemap.xml
